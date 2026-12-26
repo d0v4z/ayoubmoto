@@ -6,7 +6,7 @@ var A=window.AY={}, D=document, H=D.documentElement;
 /* inside the Android app, the phone does the alerts, ringing and location */
 A.app=window.AyoubApp||null;if(A.app)H.classList.add('inapp');
 A.ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-A.android=/Android/.test(navigator.userAgent)&&!A.app;
+A.web=!A.app&&!A.ios;A.android=/Android/.test(navigator.userAgent);
 A.phone=function(){try{return JSON.parse(A.app.state());}catch(e){return{};}};
 A.back=function(){var s=A.$$('.sheet').pop();if(!s)return false;D.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return true;};
 A.store=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('ay.'+k));if(v===null)localStorage.removeItem('ay.'+k);else localStorage.setItem('ay.'+k,JSON.stringify(v));}catch(e){return null;}};
@@ -94,7 +94,7 @@ A.ft=function(o){return'<bdi>'+A.esc(o.from)+'</bdi> '+(A.lang==='ar'?'←':'→
 A.link=function(o){return'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+(o[1]!=null?o[1]+','+o[2]:encodeURIComponent(o[0]+', Lebanon'));};
 A.poll=function(fn,fast,slow){var t,run=function(){clearTimeout(t);var p;try{p=fn();}catch(e){p=null;}Promise.resolve(p).catch(function(){}).then(function(){clearTimeout(t);t=setTimeout(run,D.hidden?slow||20000:typeof fast==='function'?fast():fast);});};D.addEventListener('visibilitychange',function(){if(!D.hidden)run();});D.addEventListener('push',run);run();return run;};
 
-/* Android browsers get the app instead of the ordering pages */
+/* browsers get the app instead of the ordering pages; iPhones cannot run it, so they order here */
 A.getApp=function(el,who){var d=who==='driver';el.innerHTML='<div class="phead dark"><h1>'+A.t(d?'ap_hd':'ap_h')+'</h1></div><div class="wrap">'+A.appCard(d)+'</div>';};
 A.appCard=function(d){return'<div class="box"><p>'+A.t(d?'ap_pd':'ap_p')+'</p><a class="btn full shine" href="/app/'+(d?'ayoub-driver':'ayoub-moto')+'.apk" download><span>'+A.t('ap_get')+'</span></a><ol class="how"><li>'+A.t('ap_1')+'</li><li>'+A.t('ap_2')+'</li><li>'+A.t(d?'ap_3d':'ap_3')+'</li></ol><p class="mut">'+A.t('ap_w')+'</p></div>';};
 

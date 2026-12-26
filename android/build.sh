@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; OUT=$(realpath -m "$1"); TEST=${2:-}; mkdir -p "$OUT"
 CODE=1; NAME=1.0
-SDK=${ANDROID_HOME:?}; BT=$(ls -d "$SDK"/build-tools/3[4-9]* | grep -v rc | sort -V | tail -1); PF=$(ls -d "$SDK"/platforms/android-3[5-9]* | grep -v ext | sort -V | tail -1); JAR=$PF/android.jar
+SDK=${ANDROID_HOME:?}; BT=$(ls -d "$SDK"/build-tools/3[4-6].* | grep -v rc | sort -V | tail -1); PF=$(ls -d "$SDK"/platforms/android-3[5-6] | sort -V | tail -1); JAR=$PF/android.jar
 echo "tools $BT, platform $PF"
 for F in customer driver admin; do
   W=$(mktemp -d); cp -r res "$W/res"; mkdir -p "$W/res/drawable-nodpi" "$W/gen" "$W/cls" "$W/dex"; rm -rf "$W/res/xml"; cp icons/$F.png "$W/res/drawable-xxhdpi/ic_fg.png"; mkdir -p "$W/res/drawable-xxxhdpi"; mv "$W/res/drawable-xxhdpi/ic_fg.png" "$W/res/drawable-xxxhdpi/"
@@ -19,7 +19,7 @@ X
   if [ $F != customer ]; then sed -i -e 's/<!--WORK//;s/WORK-->//' "$W/m.xml"; fi
   "$BT/aapt2" compile --dir "$W/res" -o "$W/res.zip"
   "$BT/aapt2" link -I "$JAR" --manifest "$W/m.xml" --custom-package com.ayoubmoto.app --java "$W/gen" -o "$W/a.apk" "$W/res.zip" -0 wav
-  javac -nowarn -source 11 -target 11 -bootclasspath "$JAR" -d "$W/cls" $(find src "$W/gen" -name '*.java') 2>&1 | grep -v -E "^(warning|Note)" || true
+  javac -nowarn -source 11 -target 11 -XDstringConcat=inline -classpath "$JAR" -d "$W/cls" $(find src "$W/gen" -name '*.java') 2>&1 | grep -v -E "^(warning|Note)" || true
   [ -f "$W/cls/com/ayoubmoto/app/MainActivity.class" ]
   "$BT/d8" --release --min-api 26 --lib "$JAR" --output "$W/dex" $(find "$W/cls" -name '*.class')
   (cd "$W/dex" && zip -q "$W/a.apk" classes.dex)
