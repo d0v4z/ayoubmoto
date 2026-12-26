@@ -1,0 +1,8 @@
+tools /usr/local/lib/android/sdk/build-tools/36.1.0, platform /usr/local/lib/android/sdk/platforms/android-36
+package: name='com.ayoubmoto.app' versionCode='2' versionName='1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'35'
+package: name='com.ayoubmoto.driver' versionCode='2' versionName='1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'35'
+package: name='com.ayoubmoto.admin' versionCode='2' versionName='1.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+targetSdkVersion:'35'
+exit 0
