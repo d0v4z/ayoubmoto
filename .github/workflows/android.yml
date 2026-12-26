@@ -48,5 +48,5 @@ jobs:
       - name: Hand over
         if: always()
         run: |
-          rm -rf out/.git; cd out && git init -q && git checkout -q -b phone-test && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of ${GITHUB_SHA} finished"
+          rm -rf out/.git; sed -i "s/x-access-token:[^@]*@/x@/g" out/*.log; cd out && git init -q && git checkout -q -b phone-test && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of ${GITHUB_SHA} finished"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" phone-test
