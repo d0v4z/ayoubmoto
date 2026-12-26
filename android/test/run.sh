@@ -14,6 +14,6 @@ timeout 20 adb shell dumpsys deviceidle whitelist +com.ayoubmoto.driver
 hand started
 (cd android/test && timeout -k 5 480 node test.mjs < /dev/null) > "$OUT/test.log" 2>&1; echo "exit $?" >> "$OUT/test.log"
 timeout 20 adb logcat -d > /tmp/lc; grep -E "Ayoub|AndroidRuntime|ayoubmoto" /tmp/lc | tail -200 > "$OUT/crash.txt"; timeout 20 adb exec-out screencap -p > "$OUT/99-last.png"
-kill -9 $SRV; pkill -9 node
+kill -9 $SRV
 hand finished
 exit 0

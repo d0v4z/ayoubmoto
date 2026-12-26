@@ -5,7 +5,7 @@ let bad=0; const ck=(n,v)=>{console.log((v?'ok   ':'FAIL ')+n);if(!v)bad++;}; le
 const notes=()=>adb('dumpsys notification --noredact').split('\n').filter(l=>/android\.title=|android\.text=/.test(l)).map(l=>l.trim()).join(' | ');
 const ad=(await rpc('ay_login',{r:'admin',phone:'',pass:'test-pass-1'})).tok; await rpc('ay_admin_driver',{tok:ad,p:{name:'Rami',phone:'70111222',pin:'111111'}});
 const cu=(await rpc('ay_signup',{name:'Sara',phone:'71222333',pass:'moto123',lang:'en'})).tok;
-const [d]=await _android.devices(); d.setDefaultTimeout(60000);
+let d; for(let i=0;i<10&&!d;i++){[d]=await _android.devices().catch(e=>{console.log(String(e).slice(0,200));return [];});if(!d)await wait(3000);} d.setDefaultTimeout(60000);
 const page=async pkg=>{const w=await d.webView({pkg});const p=await w.page();p.on('pageerror',e=>console.log('PAGE ERROR',pkg,e.message));return p;};
 const go=(pkg)=>adb(`am start -W -n ${pkg}/com.ayoubmoto.app.MainActivity`);
 sh('adb emu geo fix 35.49 33.873');
