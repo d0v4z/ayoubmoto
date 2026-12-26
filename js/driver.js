@@ -1,18 +1,22 @@
 (function(){
 var A=AY,$=A.$,D=document,main=$('#main'),out=$('#out'),E=A.esc,t=A.t,tok=A.store('drv'),S=null,sig='',pos=null,geo=null,geoBad=false,poll=null,lock=null,ring=null,ringId=null,hornT=null,tickT=null,busy=0;
 function call(fn,a){a=a||{};a.tok=tok;return A.rpc(fn,a).catch(function(e){if(e.code==='auth')leave();throw e;});}
-function leave(){tok=null;S=null;sig='';A.store('drv',null);A.store('drvpush',null);stopRing();geoOff();login();}
-function login(){out.hidden=true;main.innerHTML='<div class="login dark"><form id="lg" novalidate><h1>'+t('d_h')+'</h1><p>'+t('d_p')+'</p><label class="fld"><span>'+t('d_phone')+'</span><input class="inp" id="lp" type="tel" dir="ltr" autocomplete="username" required></label><label class="fld"><span>'+t('pin')+'</span><input class="inp" id="lk" type="password" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="current-password" required></label><p class="msg" id="er" role="alert" hidden></p><button class="btn ink full"><span>'+t('signin')+'</span></button></form></div>';}
+function leave(){if(A.app)A.app.session('',false,A.lang);tok=null;S=null;sig='';A.store('drv',null);A.store('drvpush',null);stopRing();geoOff();login();}
+function login(){out.hidden=true;if(A.android)return A.getApp(main,'driver');main.innerHTML='<div class="login dark"><form id="lg" novalidate><h1>'+t('d_h')+'</h1><p>'+t('d_p')+'</p><label class="fld"><span>'+t('d_phone')+'</span><input class="inp" id="lp" type="tel" dir="ltr" autocomplete="username" required></label><label class="fld"><span>'+t('pin')+'</span><input class="inp" id="lk" type="password" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="current-password" required></label><p class="msg" id="er" role="alert" hidden></p><button class="btn ink full"><span>'+t('signin')+'</span></button></form></div>';}
 A.on(main,'submit','#lg',function(e){e.preventDefault();var er=$('#er');er.hidden=true;A.busy($('#lg .btn'),A.rpc('ay_login',{r:'driver',phone:$('#lp').value,pass:A.digits($('#lk').value)}),false).then(function(r){if(r.error)throw{code:r.error};tok=r.tok;A.store('drv',tok);start();}).catch(function(x){er.textContent=A.err(x);er.hidden=false;});});
 out.onclick=function(){A.ask(t('signout')+'?',t('signout'),t('no')).then(function(y){if(y)call('ay_logout').catch(function(){}).then(leave);});};
 function start(){out.hidden=false;main.innerHTML='<div class="wrap"><div class="sk"></div></div>';if(poll)poll();else poll=A.poll(load,function(){return S&&S.offer?2500:4000;},20000);}
-function load(){if(!tok||busy)return;var q=pos&&Date.now()-pos.t<90000?{la:pos.la,ln:pos.ln}:{};return call('ay_driver_state',q).then(function(r){if(!tok)return;S=r;draw();},function(e){if(e.code!=='auth'&&!S)main.innerHTML='<div class="wrap"><div class="box"><p>'+A.err(e)+'</p></div></div>';});}
+function load(){if(!tok||busy)return;var q=pos&&Date.now()-pos.t<90000?{la:pos.la,ln:pos.ln}:{};return call('ay_driver_state',q).then(function(r){if(!tok)return;S=r;if(A.app)A.app.session(tok,r.me.online,A.lang);draw();},function(e){if(e.code!=='auth'&&!S)main.innerHTML='<div class="wrap"><div class="box"><p>'+A.err(e)+'</p></div></div>';});}
 /* location and screen stay on while he works */
 function geoOn(){if(geo!=null||!navigator.geolocation)return;geo=navigator.geolocation.watchPosition(function(p){var first=!pos;pos={la:p.coords.latitude,ln:p.coords.longitude,t:Date.now()};if(geoBad){geoBad=false;sig='';}if(first)load();},function(e){if(e.code===1){geoBad=true;geoOff();sig='';if(S)draw();}},{enableHighAccuracy:true,maximumAge:8000,timeout:30000});}
 function geoOff(){if(geo!=null)navigator.geolocation.clearWatch(geo);geo=null;pos=null;}
-function wake(on){if(!('wakeLock'in navigator))return;if(on&&!lock&&!D.hidden)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null;});}).catch(function(){});if(!on&&lock){lock.release();lock=null;}}
+function wake(on){if(A.app)return A.app.awake(on);if(!('wakeLock'in navigator))return;if(on&&!lock&&!D.hidden)navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){lock=null;});}).catch(function(){});if(!on&&lock){lock.release();lock=null;}}
 D.addEventListener('visibilitychange',function(){if(!D.hidden&&S&&S.me.online)wake(true);});
 
+/* what the phone still blocks, with one button each */
+function setup(){var p=A.phone(),l=['notif','loc','battery','full'].filter(function(k){return p[k]===false;});return l.length?'<div class="box" style="margin-top:14px"><h2 style="font-size:25px">'+t('su_h')+'</h2>'+l.map(function(k){return'<div class="bell"><p>'+t('su_'+k)+'</p><button class="btn sm ink" data-fix="'+k+'"><span>'+t('allow')+'</span></button></div>';}).join('')+'</div>':'';}
+A.on(main,'click','[data-fix]',function(e,b){A.app.fix(b.dataset.fix);});
+D.addEventListener('appchange',function(){if(S&&tok)draw();});
 function away(o){return pos&&o.fla?t('away',{n:Math.round(A.dist(pos.la,pos.ln,o.fla,o.fln)*13)/10}):'';}
 function route(o,s){return'<div class="route '+(s||'')+'"><div><bdi>'+E(o.from)+'</bdi></div><div><bdi>'+E(o.to)+'</bdi></div></div>';}
 function pts(o){return o.off?'<p class="ptn">'+(o.price!=null?t('with_pts',{off:A.money(o.price-o.pay),pay:A.money(o.pay)}):t('with_pts0',{off:A.money(o.off)}))+'</p>':'';}
@@ -25,10 +29,10 @@ A.on(D,'input','.chips input',function(e,b){var c=b.closest('.chips');A.$$('butt
 function draw(){
  if(S.me.online){geoOn();wake(true);}else{geoOff();wake(false);}
  offer();
- var ps=A.pushState(),on=S.me.online,pushed=A.store('drvpush')&&ps==='on',n=JSON.stringify([S.me,S.jobs,S.pool,S.today,A.lang,ps,pushed,geoBad,pos&&S.pool.length?Math.round(pos.la*300)+','+Math.round(pos.ln*300):0]);
+ var ps=A.pushState(),on=S.me.online,pushed=A.app||A.store('drvpush')&&ps==='on',su=A.app?setup():'',n=JSON.stringify([S.me,S.jobs,S.pool,S.today,A.lang,ps,!!pushed,su,geoBad,pos&&S.pool.length?Math.round(pos.la*300)+','+Math.round(pos.ln*300):0]);
  if(n===sig)return;sig=n;var cash=S.today.reduce(function(a,o){return a+(+o.pay||0);},0);
  main.innerHTML='<div class="wrap"><div class="duty dark '+(on?'on':'')+'"><div><h1>'+t(on?'d_on':'d_off')+'</h1><p><b><bdi>'+E(S.me.name)+'</bdi></b></p><p>'+(on?(S.jobs.length?'':t('d_wait_p')):t('d_off_p'))+'</p></div><button class="btn '+(on?'line':'')+' full" id="duty"><span>'+t(on?'go_off':'go_on')+'</span></button></div>'+
- (geoBad&&on?'<div class="warn">'+A.icon('pin')+'<p>'+t('d_geo')+'</p></div>':'')+
+ su+(geoBad&&on&&!A.app?'<div class="warn">'+A.icon('pin')+'<p>'+t('d_geo')+'</p></div>':'')+
  (pushed||ps==='none'?'':'<div class="warn">'+A.icon('bell')+'<p>'+t(ps==='install'?'d_ios':ps==='blocked'?'notif_blocked':'d_bell')+'</p>'+(ps==='ask'||ps==='on'?'<button class="btn sm ink" id="nb"><span>'+t('turn_on')+'</span></button>':'')+'</div>')+
  S.jobs.map(job).join('')+
  (S.pool.length?'<h2 class="hl">'+t('waiting_h')+'</h2><div class="list">'+S.pool.map(function(o){return'<div class="li" data-o="'+o.id+'"><div class="t"><span>'+t(o.type==='ride'?'ride':'delivery')+' #'+o.no+'</span>'+(o.price!=null?'<b class="num" style="font-size:26px">'+A.money(o.price)+'</b>':'')+'</div>'+route(o,'s')+facts(o)+pts(o)+(o.note?'<p class="mut">'+E(o.note)+'</p>':'')+'<button class="btn full" data-take><span>'+t('take')+'</span></button></div>';}).join('')+'</div>':'')+
@@ -50,7 +54,7 @@ function offer(){var o=S.offer;if(!o){stopRing();return;}if(ringId===o.id+A.lang
  A.horn(true);hornT=setInterval(function(){A.horn(true);},2300);
  function tk(){if(!ring||!ring._end)return;var l=Math.max(0,Math.round((ring._end-Date.now())/1000));$('.tbar i',ring).style.transform='scaleX('+Math.min(1,l/ring._all)+')';$('#sl',ring).textContent=t('sec_left',{n:l});}tk();tickT=setInterval(tk,1000);y.focus({preventScroll:true});}
 function stopRing(){clearInterval(hornT);clearInterval(tickT);if(ring){ring.remove();ring=null;D.documentElement.classList.remove('locked');}ringId=null;}
-function answer(yes,o,p,b){clearInterval(hornT);act(b,'ay_driver_respond',{oid:o.id,yes:yes,price:p});}
+function answer(yes,o,p,b){if(A.app)A.app.quiet();clearInterval(hornT);act(b,'ay_driver_respond',{oid:o.id,yes:yes,price:p});}
 function act(b,fn,a){busy++;return A.busy(b,call(fn,a),false).catch(function(x){A.toast(A.err(x),true);}).then(function(){busy--;sig='';return load();});}
 
 A.on(main,'click','#duty',function(e,b){A.unlock();var on=!S.me.online;if(on)geoOn();act(b,'ay_driver_online',{v:on});});

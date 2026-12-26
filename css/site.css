@@ -179,6 +179,11 @@ html:not(.ready) .hero h1 span{transform:translateX(60px);opacity:0}html:not(.re
 .kv{display:grid;gap:12px}.kv div{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:14px;align-items:baseline}.kv dt{color:var(--m)}.kv dd{margin:0;font-weight:600;text-align:end;overflow-wrap:anywhere}.kv .num{font-size:30px;line-height:1}
 .bell{display:flex;gap:14px;align-items:center}.bell p{flex:1;line-height:1.35}.bell.on{color:var(--ok);font-weight:600}
 
+.how{padding-inline-start:1.3em;display:grid;gap:10px;font-weight:600}.how li::marker{color:var(--r);font-weight:800}.qr{grid-template-columns:130px 1fr;align-items:center}.qr svg{display:block;width:130px;height:130px}
+/* inside the Android app: tabs at the bottom, no website links */
+.inapp body{-webkit-user-select:none;user-select:none;overscroll-behavior:none}.inapp :is(input,textarea){-webkit-user-select:text;user-select:text}
+.inapp .dock{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;border-top:1px solid #2c292c}.inapp .dock a{flex:1;min-height:58px;border-bottom:0;border-top:4px solid transparent}.inapp .dock a[aria-current]{border-color:var(--r)}.inapp .dock a[href="/"]{display:none}.inapp .dock~main .wrap{padding-bottom:110px}.inapp .callbtn{display:inline-grid}
+
 /* ---------- driver and admin ---------- */
 .app{background:var(--g);min-height:100vh;min-height:100dvh}
 .login{min-height:calc(100dvh - 66px);display:grid;align-content:center;background:var(--r);color:#fff;padding:20px}.login form{width:min(420px,100%);margin:auto;display:grid;gap:16px}.login h1{font-size:clamp(44px,12vw,64px)}.login .inp{border-color:transparent;color:var(--k)}.login .msg{background:#fff;color:var(--rd);padding:10px 14px;border-radius:9px;margin:0}

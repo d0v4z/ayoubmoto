@@ -2,6 +2,8 @@
 var A=AY,$=A.$,D=document,info=null;
 var red=matchMedia('(prefers-reduced-motion:reduce)').matches;
 A.on(D,'click','[data-go]',function(e,b){A.draft({type:b.dataset.go});});
+/* iPhones can't run the Android app, so there the button goes to ordering in the browser */
+if(A.ios)A.$$('.getapp').forEach(function(a){a.href=a.dataset.ios||'/order';var x=$('[data-t]',a);x.dataset.t=a.dataset.it||'cta';x.textContent=A.t(x.dataset.t);});else A.$$('.iosonly').forEach(function(a){a.hidden=true;});
 function fill(){if(!info)return;
  var n=$('#nums');n.innerHTML=info.phones.map(function(p){return'<a class="num" href="tel:'+A.tel(p)+'">'+A.show(p)+'</a>';}).join('');
  A.$$('.callbtn').forEach(function(a){a.href='tel:'+A.tel(info.phones[0]);});$('.tel0').textContent=A.show(info.phones[0]);

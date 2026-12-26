@@ -1,0 +1,3 @@
+(function(){var A=AY,$=A.$,t=A.t,m=$('#main');
+function draw(){var ph=A.android||A.app;m.innerHTML='<div class="phead dark"><h1>'+t('ap_h')+'</h1></div><div class="wrap">'+(A.ios?'<div class="box"><p>'+t('ap_i')+'</p><a class="btn full" href="/order"><span>'+t('cta')+'</span></a></div>':A.appCard(false)+(ph?'':'<div class="box qr"><div>'+$('#qr').innerHTML+'</div><p>'+t('ap_q')+'</p></div>')+'<div class="box"><h2 style="font-size:25px">'+t('ap_ih')+'</h2><p>'+t('ap_i')+' <a class="txt" href="/order">'+t('cta')+'</a></p></div>')+'<p style="margin-top:20px"><a class="txt" href="/driver">'+t('ap_dr')+'</a></p></div>';}
+document.addEventListener('lang',draw);draw();})();

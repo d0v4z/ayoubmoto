@@ -3,6 +3,12 @@
 'use strict';
 var URL_='https://uzlgaitfdvprzfphberr.supabase.co/rest/v1/rpc/', KEY='sb_publishable_BR8Z7UgQWWT9h4SrDeAiIw_vnrzltJC';
 var A=window.AY={}, D=document, H=D.documentElement;
+/* inside the Android app, the phone does the alerts, ringing and location */
+A.app=window.AyoubApp||null;if(A.app)H.classList.add('inapp');
+A.ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+A.android=/Android/.test(navigator.userAgent)&&!A.app;
+A.phone=function(){try{return JSON.parse(A.app.state());}catch(e){return{};}};
+A.back=function(){var s=A.$$('.sheet').pop();if(!s)return false;D.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));return true;};
 A.store=function(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('ay.'+k));if(v===null)localStorage.removeItem('ay.'+k);else localStorage.setItem('ay.'+k,JSON.stringify(v));}catch(e){return null;}};
 A.lang=A.store('lang')==='ar'?'ar':'en';
 A.t=function(k,v){var s=(window.TX[k]||[k,k])[A.lang==='ar'?1:0];if(v)for(var i in v)s=s.split('{'+i+'}').join(v[i]);return s;};
@@ -59,19 +65,19 @@ A.ask=function(title,yes,no,danger){return new Promise(function(res){var s=A.she
 /* alert sound: a short two-note horn, loops while a driver has an offer open */
 var ac;A.unlock=function(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}};
 D.addEventListener('pointerdown',A.unlock,{passive:true});
-A.horn=function(strong){try{if(navigator.vibrate)navigator.vibrate(strong?[250,90,250]:[120]);}catch(e){}if(!ac||ac.state!=='running')return;var t=ac.currentTime+.02;(strong?[[0,.13],[.19,.26]]:[[0,.16]]).forEach(function(n){[415,523].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.value=1900;g.gain.setValueAtTime(0,t+n[0]);g.gain.linearRampToValueAtTime(strong?.16:.08,t+n[0]+.012);g.gain.setValueAtTime(strong?.16:.08,t+n[0]+n[1]-.03);g.gain.linearRampToValueAtTime(0,t+n[0]+n[1]);o.connect(l);l.connect(g);g.connect(ac.destination);o.start(t+n[0]);o.stop(t+n[0]+n[1]+.02);});});};
+A.horn=function(strong){if(A.app&&A.phone().role!=='customer')return;try{if(navigator.vibrate)navigator.vibrate(strong?[250,90,250]:[120]);}catch(e){}if(!ac||ac.state!=='running')return;var t=ac.currentTime+.02;(strong?[[0,.13],[.19,.26]]:[[0,.16]]).forEach(function(n){[415,523].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.value=1900;g.gain.setValueAtTime(0,t+n[0]);g.gain.linearRampToValueAtTime(strong?.16:.08,t+n[0]+.012);g.gain.setValueAtTime(strong?.16:.08,t+n[0]+n[1]-.03);g.gain.linearRampToValueAtTime(0,t+n[0]+n[1]);o.connect(l);l.connect(g);g.connect(ac.destination);o.start(t+n[0]);o.stop(t+n[0]+n[1]+.02);});});};
 
 /* phone notifications */
-A.pushState=function(){var ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+A.pushState=function(){if(A.app)return A.phone().notif?'on':'ask';var ios=A.ios,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return ios&&!app?'install':'none';
  return Notification.permission==='denied'?'blocked':Notification.permission==='granted'?'on':'ask';};
 function b64(s){s=(s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/');var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a;}
-A.push=function(role,tok){var ask=Notification.permission==='granted'?Promise.resolve('granted'):Notification.requestPermission();
+A.push=function(role,tok){if(A.app)return new Promise(function(ok,no){D.addEventListener('appchange',function f(){D.removeEventListener('appchange',f);if(A.phone().notif)ok();else no({code:'blocked'});});A.app.fix('notif');});var ask=Notification.permission==='granted'?Promise.resolve('granted'):Notification.requestPermission();
  return Promise.resolve(ask).then(function(p){if(p!=='granted')throw{code:'blocked'};return Promise.all([navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready;}),A.pub()]);})
  .then(function(x){var rg=x[0],k=x[1].vapid;return rg.pushManager.getSubscription().then(function(s){return s||rg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)});});})
  .catch(function(e){throw e&&e.code&&typeof e.code==='string'?e:{code:'push'};})
  .then(function(s){return A.rpc('ay_push_save',{r:role,tok:tok,sub:s.toJSON(),lang:A.lang});});};
-if('serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.ay)D.dispatchEvent(new CustomEvent('push',{detail:e.data}));});});
+if(!A.app&&'serviceWorker'in navigator&&location.protocol!=='file:')addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.ay)D.dispatchEvent(new CustomEvent('push',{detail:e.data}));});});
 var pubP;A.pub=function(fresh){if(!pubP||fresh)pubP=A.rpc('ay_public').catch(function(e){pubP=null;throw e;});return pubP;};
 
 /* maps */
@@ -88,7 +94,11 @@ A.ft=function(o){return'<bdi>'+A.esc(o.from)+'</bdi> '+(A.lang==='ar'?'←':'→
 A.link=function(o){return'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+(o[1]!=null?o[1]+','+o[2]:encodeURIComponent(o[0]+', Lebanon'));};
 A.poll=function(fn,fast,slow){var t,run=function(){clearTimeout(t);var p;try{p=fn();}catch(e){p=null;}Promise.resolve(p).catch(function(){}).then(function(){clearTimeout(t);t=setTimeout(run,D.hidden?slow||20000:typeof fast==='function'?fast():fast);});};D.addEventListener('visibilitychange',function(){if(!D.hidden)run();});D.addEventListener('push',run);run();return run;};
 
+/* Android browsers get the app instead of the ordering pages */
+A.getApp=function(el,who){var d=who==='driver';el.innerHTML='<div class="phead dark"><h1>'+A.t(d?'ap_hd':'ap_h')+'</h1></div><div class="wrap">'+A.appCard(d)+'</div>';};
+A.appCard=function(d){return'<div class="box"><p>'+A.t(d?'ap_pd':'ap_p')+'</p><a class="btn full shine" href="/app/'+(d?'ayoub-driver':'ayoub-moto')+'.apk" download><span>'+A.t('ap_get')+'</span></a><ol class="how"><li>'+A.t('ap_1')+'</li><li>'+A.t('ap_2')+'</li><li>'+A.t(d?'ap_3d':'ap_3')+'</li></ol><p class="mut">'+A.t('ap_w')+'</p></div>';};
+
 /* scroll reveals and the road strip that rides with your scroll */
 A.reveal=function(){var els=A.$$('.rv');if(!('IntersectionObserver'in window)||matchMedia('(prefers-reduced-motion:reduce)').matches){els.forEach(function(e){e.classList.add('in');});return;}var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px'});els.forEach(function(e){io.observe(e);});};
-D.addEventListener('DOMContentLoaded',function(){A.setLang(A.lang,true);A.reveal();A.$$('[data-i]').forEach(function(e){e.innerHTML=A.icon(e.dataset.i);});requestAnimationFrame(function(){H.classList.add('ready');});});
+D.addEventListener('DOMContentLoaded',function(){A.setLang(A.lang,true);A.reveal();A.$$('[data-i]').forEach(function(e){e.innerHTML=A.icon(e.dataset.i);});if(A.app){var lg=A.$('.top .logo');if(lg)lg.href=location.pathname;}requestAnimationFrame(function(){H.classList.add('ready');});});
 })();
