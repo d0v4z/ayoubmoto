@@ -94,7 +94,7 @@ today:['Today','اليوم'],justnow:['just now','هلق'],minago:['{n} min ago'
 /* driver */
 d_h:['Driver sign in','دخول السائق'],d_p:['Use the number and PIN Ayoub gave you.','استعمل الرقم والـPIN اللي عطاك ياهن أيوب.'],pin:['6-digit PIN','PIN من 6 أرقام'],signin:['Sign in','دخول'],signout:['Sign out','خروج'],
 d_on:['You\'re online','إنت أونلاين'],d_off:['You\'re offline','إنت أوفلاين'],go_on:['Go online','ابدا استقبال الطلبات'],go_off:['Go offline','وقّف الطلبات'],
-d_wait:['Waiting for orders','ناطرين الطلبات'],d_wait_p:['Your phone rings when one comes in. Keep this page open so the closest orders reach you.','موبايلك بيرن لما يجي طلب. خلّي الصفحة مفتوحة ليوصلك أقرب الطلبات.'],d_off_p:['Go online to get orders.','صير أونلاين لتوصلك الطلبات.'],
+d_wait:['Waiting for orders','ناطرين الطلبات'],d_wait_p:['Your phone rings when one comes in. Keep this page open so the closest orders reach you.','موبايلك بيرن لما يجي طلب. خلّي الصفحة مفتوحة ليوصلك أقرب الطلبات.'],d_wait_a:['Your phone rings when an order comes in, even when it\'s locked.','موبايلك بيرن لما يجي طلب، حتى لو كان مقفّل.'],d_off_p:['Go online to get orders.','صير أونلاين لتوصلك الطلبات.'],
 new_ride:['New ride','توصيلة جديدة'],new_del:['New delivery','ديليفري جديد'],from_admin:['Sent to you by the office','مبعوت إلك من المكتب'],
 accept:['Accept','قبول'],accept_p:['Accept for {p}','قبول بـ{p}'],decline:['Decline','رفض'],sec_left:['{n} seconds left','باقي {n} ثانية'],set_price:['Your price','السعر'],other:['Other','غير سعر'],away:['{n} km from you','بعيد عنك {n} كلم'],
 your_jobs:['Your order','طلبك'],waiting_h:['Waiting orders','طلبات ناطرة'],take:['Take it','خدو'],

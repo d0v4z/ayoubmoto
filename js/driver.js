@@ -31,7 +31,7 @@ function draw(){
  offer();
  var ps=A.pushState(),on=S.me.online,pushed=A.app||A.store('drvpush')&&ps==='on',su=A.app?setup():'',n=JSON.stringify([S.me,S.jobs,S.pool,S.today,A.lang,ps,!!pushed,su,geoBad,pos&&S.pool.length?Math.round(pos.la*300)+','+Math.round(pos.ln*300):0]);
  if(n===sig)return;sig=n;var cash=S.today.reduce(function(a,o){return a+(+o.pay||0);},0);
- main.innerHTML='<div class="wrap"><div class="duty dark '+(on?'on':'')+'"><div><h1>'+t(on?'d_on':'d_off')+'</h1><p><b><bdi>'+E(S.me.name)+'</bdi></b></p><p>'+(on?(S.jobs.length?'':t('d_wait_p')):t('d_off_p'))+'</p></div><button class="btn '+(on?'line':'')+' full" id="duty"><span>'+t(on?'go_off':'go_on')+'</span></button></div>'+
+ main.innerHTML='<div class="wrap"><div class="duty dark '+(on?'on':'')+'"><div><h1>'+t(on?'d_on':'d_off')+'</h1><p><b><bdi>'+E(S.me.name)+'</bdi></b></p><p>'+(on?(S.jobs.length?'':t(A.app?'d_wait_a':'d_wait_p')):t('d_off_p'))+'</p></div><button class="btn '+(on?'line':'')+' full" id="duty"><span>'+t(on?'go_off':'go_on')+'</span></button></div>'+
  su+(geoBad&&on&&!A.app?'<div class="warn">'+A.icon('pin')+'<p>'+t('d_geo')+'</p></div>':'')+
  (pushed||ps==='none'?'':'<div class="warn">'+A.icon('bell')+'<p>'+t(ps==='install'?'d_ios':ps==='blocked'?'notif_blocked':'d_bell')+'</p>'+(ps==='ask'||ps==='on'?'<button class="btn sm ink" id="nb"><span>'+t('turn_on')+'</span></button>':'')+'</div>')+
  S.jobs.map(job).join('')+

@@ -41,4 +41,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
+          cores: 4
+          ram-size: 6144M
+          heap-size: 512M
           script: bash android/test/run.sh

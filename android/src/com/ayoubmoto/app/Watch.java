@@ -111,6 +111,7 @@ public class Watch extends Service implements LocationListener {
 
     private Notification.Builder base(String ch, String title, String body) {
         Notification.Builder b = new Notification.Builder(this, ch).setSmallIcon(R.drawable.badge).setColor(0xffdc1a1f).setContentTitle(title).setContentIntent(open(0, false)).setShowWhen(!App.CH_ON.equals(ch));
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         if (body != null) b.setContentText(body).setStyle(new Notification.BigTextStyle().bigText(body));
         return b;
     }
