@@ -22,6 +22,7 @@ import android.view.WindowManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity {
     private GeolocationPermissions.Callback geo;
     private String geoFrom;
     private boolean failed;
+    private ValueCallback<Uri[]> picking;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -84,6 +86,14 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AyoubApp");
         web.setWebViewClient(new Pages());
         web.setWebChromeClient(new WebChromeClient() {
+            /** Choosing a profile photo from the phone. */
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = cb;
+                try { startActivityForResult(Intent.createChooser(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE), null), 7); }
+                catch (Exception e) { picking = null; cb.onReceiveValue(null); }
+                return true;
+            }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
                 if (!origin.startsWith(base)) { cb.invoke(origin, false, false); return; }
                 if (has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)) cb.invoke(origin, true, false);
@@ -164,6 +174,12 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (off.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
         web.evaluateJavascript("(window.AY&&AY.back)?AY.back():false", v -> { if (!"true".equals(v)) { if (web.canGoBack()) web.goBack(); else moveTaskToBack(true); } });
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent d) {
+        if (code != 7 || picking == null) return;
+        picking.onReceiveValue(result == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null);
+        picking = null;
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {

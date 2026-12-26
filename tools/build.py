@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the four pages. Run: python3 tools/build.py  (bump V after changing css or js)"""
 import json,os
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=4
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=5
 SITE='https://ayoubmoto.vercel.app'
 w=json.load(open(R+'/tools/word.json'))
 def logo(b='#fff',m='#0d0c0d',s=None): return f'<svg viewBox="10 20 1100 278" role="img" aria-label="Ayoub Moto"><path fill="{b}" d="{"".join(w["w"])}"/><path fill="{m}" d="{"".join(w["r"])}"/><path fill="{s or m}" d="{"".join(w["s"])}"/></svg>'
@@ -18,12 +18,12 @@ def page(path,key,title,desc,body,scripts,man='m',cls='',index=True,extra=''):
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="{'Ayoub Moto' if man=='m' else 'Ayoub '+man.title()}"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{SITE}/img/og.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/kanit-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v={V}">{extra}
+<link rel="stylesheet" href="/css/site.css?v={V}">{extra}{'<link rel="expect" href="#rdy" blocking="render">' if 'class="dock' in body else ''}
 </head><body class="{cls}" data-title="title_{key}">
 <a class="skip" href="#main" data-t="skip">Skip to content</a>
 {body}
 <script src="/js/words.js?v={V}"></script><script src="/js/core.js?v={V}"></script>{''.join(f'<script src="/js/{s}.js?v={V}"></script>' for s in scripts)}
-{'<script defer src="/_vercel/insights/script.js"></script>' if index else ''}
+<i id="rdy" hidden></i>{'<script defer src="/_vercel/insights/script.js"></script>' if index else ''}
 </body></html>'''
     d=os.path.join(R,path); os.makedirs(d,exist_ok=True); open(os.path.join(d,'index.html'),'w').write('\n'.join(l for l in h.split('\n') if l.strip())+'\n')
 def T(k,tag='span',c=''): return f'<{tag}{f" class={chr(34)}{c}{chr(34)}" if c else ""} data-t="{k}">{EN[k]}</{tag}>'
@@ -32,12 +32,14 @@ import re
 src=open(R+'/js/words.js').read(); EN={}
 for m in re.finditer(r"(\w+):\['((?:[^'\\]|\\.)*)'",src): EN[m[1]]=m[2].replace("\\'","'")
 def top(cls='',home='/'): return f'<header class="top dark {cls}"><a class="logo" href="{home}">{logo(m="#dc1a1f" if "k" in cls.split() else "#0d0c0d")}</a><button class="lang" lang="ar">عربي</button>'
-def dock(on): return '<nav class="dock dark">'+''.join(f'<a href="{h}"{" aria-current=page" if k==on else ""}>{T(k)}</a>' for k,h in (('nav_order','/order'),('nav_points','/account'),('nav_home','/')))+'</nav>'
+ICO=dict(re.findall(r"(\w+):'(<[^']+>)'",open(R+'/js/core.js').read()))
+def svg(k): return f'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICO[k]}</svg>'
+def dock(on): return '<nav class="dock dark">'+''.join(f'<a href="{h}"{" aria-current=page" if k==on else ""}>{"<b></b>" if k==on else ""}{svg(i)}{T(k)}</a>' for k,h,i in (('nav_order','/order','home'),('nav_orders','/orders','list'),('nav_points','/account','gift'),('nav_me','/profile','user')))+'</nav>'
 def btn(k,href=None,c='',i='',at=''):
     ic=f'<span data-i="{i}"></span>' if i else ''
     return (f'<a class="btn {c}" href="{href}" {at}>' if href else f'<button class="btn {c}" {at}>')+ic+T(k)+('</a>' if href else '</button>')
 
-home=top()+f'''<a class="ib iosonly" href="/account" data-al="nav_points" data-i="user" aria-label="My points"></a><a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>
+home=top()+f'''<a class="ib iosonly" href="/profile" data-al="nav_me" data-i="user" aria-label="Profile"></a><a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>
 <main id="main">
 <section class="hero dark">
  <div class="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -62,17 +64,20 @@ home=top()+f'''<a class="ib iosonly" href="/account" data-al="nav_points" data-i
 <div class="road" aria-hidden="true"><i></i></div>
 <section class="sec faq">{T('faq_h','h2','rv')}<div class="q rv">{''.join(f'<details><summary>{T(f"f{i}q")}<span data-i="plus"></span></summary>{T(f"f{i}a","p")}</details>' for i in range(1,6))}<p style="margin-top:28px">{btn('install','/app','getapp')}</p></div></section>
 </main>
-<footer class="foot dark"><div class="logo">{logo(m="#dc1a1f")}</div><nav><a class="txt" href="/app" data-t="install">Install the app</a><a class="txt iosonly" href="/account" data-t="nav_points">My points</a><a class="txt" href="/driver" data-t="foot_d">Drivers sign in here</a></nav><small><a href="https://yalawebsite.com" target="_blank" rel="noopener" data-t="foot_by">Website by Yalla Website</a></small></footer>
+<footer class="foot dark"><div class="logo">{logo(m="#dc1a1f")}</div><nav><a class="txt" href="/app" data-t="install">Install the app</a><a class="txt iosonly" href="/profile" data-t="nav_me">Profile</a><a class="txt" href="/driver" data-t="foot_d">Drivers sign in here</a></nav><small><a href="https://yalawebsite.com" target="_blank" rel="noopener" data-t="foot_by">Website by Yalla Website</a></small></footer>
 <div class="bar dark" id="bar">{btn('install','/app','getapp')}<a class="ib" id="wa2" href="https://wa.me/96176915789" target="_blank" rel="noopener" aria-label="WhatsApp" data-i="wa"></a></div>'''
 ld=json.dumps({"@context":"https://schema.org","@type":"TaxiService","name":"Ayoub Moto","description":"Moto taxi and delivery in Lebanon","telephone":["+96176915789","+96176190906"],"url":SITE,"image":SITE+"/img/og.jpg","areaServed":"Lebanon"})
 page('','home','Ayoub Moto | Moto taxi and delivery','Order a moto taxi or send a delivery in Lebanon, then follow the driver on the map. Call 76 915 789.',home,['me','home'],extra=f'<script type="application/ld+json">{ld}</script>')
 
 page('order','order','Order a moto | Ayoub Moto','Tell us where you are and where you are going. Follow the driver on the map until he reaches you.',top('k')+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>'+dock('nav_order')+'<main id="main"></main>',['me','pick','order'])
 page('account','account','My points | Ayoub Moto','Your Ayoub Moto points and orders.',top('k')+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>'+dock('nav_points')+'<main id="main"></main>',['me','account'],index=False)
+CALL='<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>'
+page('orders','orders','My orders | Ayoub Moto','Your Ayoub Moto rides and deliveries.',top('k')+CALL+dock('nav_orders')+'<main id="main"></main>',['me','orders'],index=False)
+page('profile','profile','Profile | Ayoub Moto','Your Ayoub Moto profile, places and settings.',top('k')+CALL+dock('nav_me')+'<main id="main"></main>',['me','pick','profile'],index=False)
 import segno
 qr=segno.make(SITE+'/app',error='m').svg_inline(scale=1,border=2,dark='#0d0c0d',light='#fff',omitsize=True)
 page('app','app','Install the app | Ayoub Moto','Install the Ayoub Moto app on your Android phone to order a moto taxi or a delivery.',top()+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header><main id="main"></main><template id="qr">'+qr+'</template>',['app'])
-page('driver','driver','Driver | Ayoub Moto','Ayoub Moto drivers',top('k','/driver')+f'<button class="ib" id="out" data-al="signout" aria-label="Sign out" data-i="out" hidden></button></header><main id="main"></main>',['driver'],'driver','app',False)
+page('driver','driver','Driver | Ayoub Moto','Ayoub Moto drivers',top('k','/driver')+'</header><nav class="dock dark" id="dk" hidden></nav><main id="main"></main>',['driver'],'driver','app',False)
 page('admin','admin','Admin | Ayoub Moto','Ayoub Moto admin',top('k','/admin')+f'<button class="ib" id="out" data-al="signout" aria-label="Sign out" data-i="out" hidden></button></header><main id="main"></main>',['admin'],'admin','app',False)
 
 os.makedirs(R+'/m',exist_ok=True)

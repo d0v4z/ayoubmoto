@@ -522,3 +522,185 @@ declare d uuid := ay.who(tok,'driver'); me ay.drivers; c jsonb; begin
 create or replace function public.ay_admin_watch(tok text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
 begin perform ay.who(tok,'admin'); perform ay.tick();
  return coalesce((select jsonb_agg(jsonb_build_object('no',x.no,'type',x.type,'s',x.status,'from',x.from_text,'to',x.to_text,'name',x.name,'src',x.source,'need',x.alerted and x.status='new','by',x.cancel_by)) from (select * from ay.orders where created_at>now()-interval '3 hours' or (status='new' and alerted) order by no desc limit 15) x),'[]'); end $$;;
+create table ay.photos(id uuid primary key default gen_random_uuid(), data text not null, at timestamptz not null default now());
+create table ay.places(id uuid primary key default gen_random_uuid(), customer_id uuid not null references ay.customers(id) on delete cascade, kind text not null check(kind in('home','work','other')), label text not null, txt text not null, lat float8, lng float8, at timestamptz not null default now());
+create index on ay.places(customer_id);
+create table ay.promos(code text primary key, usd numeric not null, max_uses int, per_user int not null default 1, first_only boolean not null default false, until date, active boolean not null default true, created_at timestamptz not null default now());
+create table ay.reports(id bigserial primary key, customer_id uuid references ay.customers(id) on delete cascade, order_id uuid references ay.orders(id) on delete set null, topic text not null, txt text, open boolean not null default true, at timestamptz not null default now(), closed_at timestamptz);
+create index on ay.reports(customer_id); create index on ay.reports(order_id);
+do $$ declare t text; begin foreach t in array array['photos','places','promos','reports'] loop execute format('alter table ay.%I enable row level security', t); end loop; end $$;
+alter table ay.customers add column photo uuid references ay.photos(id) on delete set null;
+alter table ay.drivers add column photo uuid references ay.photos(id) on delete set null, add column moto text, add column plate text;
+alter table ay.orders add column rate int check(rate between 1 and 5), add column rate_tags text[], add column rate_text text, add column rated_at timestamptz, add column c_rate int check(c_rate between 1 and 5), add column promo text;
+create index on ay.customers(photo); create index on ay.drivers(photo); create index on ay.orders(promo);
+
+create or replace function ay.stars_d(d uuid) returns jsonb language sql stable set search_path = ay, pg_catalog as $$ select jsonb_strip_nulls(jsonb_build_object('avg',round(avg(rate),1),'n',count(rate),'trips',count(*))) from ay.orders where driver_id=d and status='done' $$;
+create or replace function ay.stars_c(c uuid) returns jsonb language sql stable set search_path = ay, pg_catalog as $$ select jsonb_strip_nulls(jsonb_build_object('avg',round(avg(c_rate),1),'n',count(c_rate),'trips',count(*))) from ay.orders where customer_id=c and status='done' $$;
+
+create or replace function ay.card(o ay.orders, full_info boolean) returns jsonb language sql stable set search_path = ay, pg_catalog as $$
+ select jsonb_strip_nulls(jsonb_build_object('id',o.id,'no',o.no,'type',o.type,'status',o.status,'from',o.from_text,'fla',o.from_lat,'fln',o.from_lng,'to',o.to_text,'tla',o.to_lat,'tln',o.to_lng,
+  'item',o.item,'note',o.note,'at',o.at,'km',o.km,'price',trim_scale(o.price),'price_by',o.price_by,'pay',ay.pay(o),'off',case when o.discount>0 then trim_scale(o.discount) end,'pts_used',nullif(o.pts_used,0),'promo',o.promo,'rate',o.rate,'created',o.created_at,'left',case when o.offer_until is not null then greatest(0,round(extract(epoch from o.offer_until-now()))) end,'done',o.done_at,'manual',o.manual,
+  'name',case when full_info then o.name else split_part(o.name,' ',1) end,'phone',case when full_info then o.phone end,'to_name',case when full_info then o.to_name end,'to_phone',case when full_info then o.to_phone end)) $$;
+
+create or replace function ay.put_photo(old uuid, d text) returns uuid language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare i uuid; begin
+ if coalesce(d,'')<>'' then
+  if length(d)>70000 or d !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$' then raise exception 'photo'; end if;
+  insert into ay.photos(data) values(d) returning id into i; end if;
+ if old is not null then delete from ay.photos where id=old; end if; return i; end $$;
+create or replace function public.ay_photo(i uuid) returns text language sql stable security definer set search_path = ay, pg_catalog as $$ select data from ay.photos where id=i $$;
+
+/* ---------- customer ---------- */
+create or replace function public.ay_me(tok text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); begin perform ay.tick();
+ return (select jsonb_build_object('name',u.name,'phone',u.phone,'photo',u.photo,'since',u.created_at,'points',ay.bal(c),'done',(select count(*) from ay.orders where customer_id=c and status='done'),'stars',ay.stars_c(c),
+  'places',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'kind',p.kind,'label',p.label,'txt',p.txt,'la',p.lat,'ln',p.lng) order by case p.kind when 'home' then 1 when 'work' then 2 else 3 end, p.at) from ay.places p where p.customer_id=c),'[]'),
+  'orders',coalesce((select jsonb_agg(x.j) from (select (ay.card(o,true)-'id'-'manual'-'left')||jsonb_build_object('token',o.token,'earned',(select n from ay.points p where p.order_id=o.id and p.why='order'),'driver',(select d.name from ay.drivers d where d.id=o.driver_id)) j from ay.orders o where o.customer_id=c order by o.created_at desc limit 40) x),'[]'),
+  'log',coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('n',p.n,'why',p.why,'at',p.at,'no',(select no from ay.orders where id=p.order_id)) j from ay.points p where p.customer_id=c order by p.id desc limit 40) x),'[]')) from ay.customers u where u.id=c); end $$;
+
+create or replace function public.ay_me_photo(tok text, d text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); o uuid; i uuid; begin select photo into o from ay.customers where id=c for update; update ay.customers set photo=null where id=c; i := ay.put_photo(o,d); update ay.customers set photo=i where id=c; return jsonb_build_object('photo',i); end $$;
+
+create or replace function public.ay_place_save(tok text, p jsonb) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); i uuid := nullif(p->>'id','')::uuid; k text := coalesce(p->>'kind','other'); x text := left(trim(coalesce(p->>'txt','')),200); l text := left(trim(coalesce(p->>'label','')),30); a float8 := (p->>'la')::float8; n float8 := (p->>'ln')::float8; begin
+ if k not in('home','work','other') then raise exception 'kind'; end if; if length(x)<2 then raise exception 'from'; end if;
+ if k='other' and length(l)<1 then raise exception 'label'; end if;
+ if a is null or n is null or a not between 33 and 34.8 or n not between 35 and 36.7 then a:=null; n:=null; end if;
+ if i is not null then update ay.places set label=l,txt=x,lat=a,lng=n where id=i and customer_id=c; if not found then raise exception 'gone'; end if; return jsonb_build_object('id',i); end if;
+ if k<>'other' then delete from ay.places where customer_id=c and kind=k; end if;
+ if (select count(*) from ay.places where customer_id=c)>=12 then raise exception 'many'; end if;
+ insert into ay.places(customer_id,kind,label,txt,lat,lng) values(c,k,l,x,a,n) returning id into i; return jsonb_build_object('id',i); end $$;
+create or replace function public.ay_place_drop(tok text, i uuid) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); begin delete from ay.places where id=i and customer_id=c; return '{"ok":true}'; end $$;
+
+create or replace function ay.promo_ok(c uuid, k text) returns ay.promos language plpgsql stable security definer set search_path = ay, pg_catalog as $$
+declare r ay.promos; begin
+ select * into r from ay.promos where code=upper(trim(coalesce(k,''))) and active and (until is null or until >= (now() at time zone 'Asia/Beirut')::date); if not found then raise exception 'promo'; end if;
+ if r.max_uses is not null and (select count(*) from ay.orders where promo=r.code and status<>'cancelled')>=r.max_uses then raise exception 'promo_end'; end if;
+ if (select count(*) from ay.orders where promo=r.code and customer_id=c and status<>'cancelled')>=r.per_user then raise exception 'promo_used'; end if;
+ if r.first_only and exists(select 1 from ay.orders where customer_id=c and status='done') then raise exception 'promo_first'; end if;
+ return r; end $$;
+create or replace function public.ay_promo_check(tok text, code text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); r ay.promos; i text := 'p:'||c; begin
+ if (select count(*) from ay.hits where who=i and at>now()-interval '1 hour')>=30 then raise exception 'busy'; end if; insert into ay.hits(who) values(i);
+ begin r := ay.promo_ok(c,ay_promo_check.code); exception when raise_exception then return jsonb_build_object('error',sqlerrm); end;
+ return jsonb_build_object('code',r.code,'usd',trim_scale(r.usd)); end $$;
+
+create or replace function public.ay_order_create(tok text, p jsonb) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); u ay.customers; o ay.orders; s jsonb; i text := 'o:'||ay.ip(); r ay.promos; begin
+ select v into s from ay.settings; if not (s->>'open')::boolean then raise exception 'closed'; end if;
+ select * into u from ay.customers where id=c for update;
+ if (select count(*) from ay.hits where who=i and at>now()-interval '1 hour')>=20 or (select count(*) from ay.orders where created_at>now()-interval '1 hour' and source='web')>=150 then raise exception 'busy'; end if;
+ if (select count(*) from ay.orders where (customer_id=c or phone=u.phone) and status not in('done','cancelled'))>=2 then raise exception 'active'; end if;
+ if (select count(*) from ay.orders where (customer_id=c or phone=u.phone) and created_at>now()-interval '1 hour')>=5 then raise exception 'busy'; end if;
+ if (p->>'points')::boolean and ((s->>'reward_pts')::int<=0 or (s->>'reward_usd')::numeric<=0 or ay.bal(c)<(s->>'reward_pts')::int) then raise exception 'points'; end if;
+ if nullif(trim(p->>'promo'),'') is not null then
+  if (p->>'points')::boolean then raise exception 'one'; end if;
+  perform 1 from ay.promos where code=upper(trim(p->>'promo')) for update; r := ay.promo_ok(c,p->>'promo'); end if;
+ o := ay.make(p||jsonb_build_object('name',u.name,'phone','+'||u.phone),'web'); insert into ay.hits(who) values(i);
+ update ay.orders set customer_id=c, promo=r.code, discount=coalesce(r.usd,0) where id=o.id;
+ if (p->>'points')::boolean then
+  update ay.orders set discount=(s->>'reward_usd')::numeric, pts_used=(s->>'reward_pts')::int where id=o.id;
+  insert into ay.points(customer_id,order_id,n,why) values(c,o.id,-(s->>'reward_pts')::int,'reward'); end if;
+ return jsonb_build_object('token',o.token,'no',o.no); end $$;
+
+create or replace function public.ay_order_get(t uuid) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare o ay.orders; d ay.drivers; j jsonb; begin
+ perform ay.tick();
+ select * into o from ay.orders where token=t; if not found then raise exception 'missing'; end if;
+ j := ay.card(o,true) - 'left' - 'manual' - 'id' || jsonb_build_object('cancel_by',o.cancel_by,'earned',(select n from ay.points where order_id=o.id and why='order'),'acc',o.customer_id is not null);
+ if o.driver_id is not null and o.status in('accepted','arrived','picked','done') then
+  select * into d from ay.drivers where id=o.driver_id;
+  j := j || jsonb_build_object('driver', jsonb_strip_nulls(jsonb_build_object('name',d.name,'photo',d.photo,'moto',d.moto,'plate',d.plate,'stars',ay.stars_d(d.id))) || case when o.status<>'done' then jsonb_strip_nulls(jsonb_build_object('phone',d.phone,
+    'lat',case when d.loc_at>now()-interval '5 minutes' then d.lat end,'lng',case when d.loc_at>now()-interval '5 minutes' then d.lng end)) else '{}'::jsonb end);
+ end if; return j; end $$;
+
+create or replace function public.ay_rate(tok text, t uuid, n int, tags text[] default null, txt text default null) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); o ay.orders; begin
+ if n is null or n not between 1 and 5 then raise exception 'rate'; end if;
+ select * into o from ay.orders where token=t and customer_id=c for update; if not found or o.status<>'done' or o.driver_id is null or o.done_at<now()-interval '14 days' then raise exception 'gone'; end if;
+ if o.rate is not null then raise exception 'rated'; end if;
+ update ay.orders set rate=n, rated_at=now(), rate_text=nullif(left(trim(coalesce(txt,'')),400),''), rate_tags=(select array_agg(distinct x) from unnest(tags) x where x in('polite','safe','fast','clean','late','unsafe','rude','price','careless')) where id=o.id;
+ if n<=2 then perform ay.notify('admin',null,o.id,n||' stars for order #'||o.no,n||' نجوم للطلب #'||o.no,o.name||': '||coalesce(nullif(trim(txt),''),(select name from ay.drivers where id=o.driver_id)),o.name||': '||coalesce(nullif(trim(txt),''),(select name from ay.drivers where id=o.driver_id)),'/admin','r'||o.no); end if;
+ return '{"ok":true}'; end $$;
+
+create or replace function public.ay_report(tok text, t uuid, topic text, txt text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare c uuid := ay.cust(tok); o ay.orders; u text; begin
+ if topic not in('lost','price','driver','late','app','other') then raise exception 'topic'; end if; if length(trim(coalesce(txt,'')))<3 then raise exception 'txt'; end if;
+ if (select count(*) from ay.reports where customer_id=c and at>now()-interval '1 day')>=5 then raise exception 'busy'; end if;
+ if t is not null then select * into o from ay.orders where token=t and customer_id=c; if not found then raise exception 'gone'; end if; end if;
+ insert into ay.reports(customer_id,order_id,topic,txt) values(c,o.id,topic,left(trim(txt),600)); select name into u from ay.customers where id=c;
+ perform ay.notify('admin',null,null,u||' needs help',u||' بدو مساعدة',left(trim(txt),120),left(trim(txt),120),'/admin','help'); return '{"ok":true}'; end $$;
+
+create or replace function public.ay_me_delete(tok text, pass text) returns jsonb language plpgsql security definer set search_path = ay, extensions, pg_catalog as $$
+declare c uuid := ay.cust(tok); u ay.customers; begin select * into u from ay.customers where id=c for update;
+ if crypt(coalesce(pass,''),u.pass_hash)<>u.pass_hash then raise exception 'wrong'; end if;
+ if exists(select 1 from ay.orders where customer_id=c and status not in('done','cancelled')) then raise exception 'openorder'; end if;
+ update ay.orders set name='Deleted account',phone='',to_name=null,to_phone=null,note=null,from_lat=null,from_lng=null,to_lat=null,to_lng=null,rate_text=null where customer_id=c;
+ if u.photo is not null then delete from ay.photos where id=u.photo; end if; delete from ay.customers where id=c; return '{"ok":true}'; end $$;
+
+/* ---------- driver ---------- */
+create or replace function public.ay_driver_state(tok text, la float8 default null, ln float8 default null) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare d uuid := ay.who(tok,'driver'); me ay.drivers; c jsonb; begin
+ update ay.drivers set last_seen=now(), lat=coalesce(la,lat), lng=case when la is null then lng else ln end, loc_at=case when la is null then loc_at else now() end where id=d returning * into me;
+ perform ay.tick(); select v into c from ay.settings;
+ return jsonb_build_object('me',jsonb_build_object('name',me.name,'phone',me.phone,'online',me.online,'photo',me.photo,'moto',me.moto,'plate',me.plate,'stars',ay.stars_d(d)),'secs',c->'offer_secs','mode',c->'mode','office',c->'phones',
+  'offer',(select ay.card(o,false)||case when o.customer_id is not null then jsonb_build_object('cstars',ay.stars_c(o.customer_id)) else '{}'::jsonb end from ay.orders o where o.offer_to=d and o.status='offered' order by o.created_at limit 1),
+  'jobs',coalesce((select jsonb_agg(ay.card(o,true)||jsonb_build_object('photo',(select u.photo from ay.customers u where u.id=o.customer_id)) order by o.accepted_at) from ay.orders o where o.driver_id=d and o.status in('accepted','arrived','picked')),'[]'),
+  'pool',case when me.online and (c->>'pool')::boolean then coalesce((select jsonb_agg(ay.card(o,false) order by coalesce(o.at,o.created_at)) from ay.orders o where o.status='new' and (o.at is null or o.at<=now()+make_interval(mins=>(c->>'lead_min')::int))),'[]') else '[]'::jsonb end,
+  'ask',(select jsonb_build_object('id',o.id,'no',o.no,'name',split_part(o.name,' ',1)) from ay.orders o where o.driver_id=d and o.status='done' and o.customer_id is not null and o.c_rate is null and o.done_at>now()-interval '2 hours' order by o.done_at desc limit 1),
+  'today',coalesce((select jsonb_agg(ay.card(o,false) order by o.done_at desc) from ay.orders o where o.driver_id=d and o.status='done' and o.done_at>=ay.today()),'[]')); end $$;
+create or replace function public.ay_driver_rate(tok text, oid uuid, n int) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare d uuid := ay.who(tok,'driver'); begin if n is null or n not between 1 and 5 then raise exception 'rate'; end if;
+ update ay.orders set c_rate=n where id=oid and driver_id=d and status='done' and c_rate is null and done_at>now()-interval '2 days'; if not found then raise exception 'gone'; end if; return '{"ok":true}'; end $$;
+create or replace function public.ay_driver_save(tok text, moto text, plate text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare d uuid := ay.who(tok,'driver'); begin update ay.drivers set moto=nullif(left(trim(ay_driver_save.moto),40),''),plate=nullif(left(trim(ay_driver_save.plate),20),'') where id=d; return '{"ok":true}'; end $$;
+create or replace function public.ay_driver_photo(tok text, d text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare w uuid := ay.who(tok,'driver'); o uuid; i uuid; begin select photo into o from ay.drivers where id=w for update; update ay.drivers set photo=null where id=w; i := ay.put_photo(o,d); update ay.drivers set photo=i where id=w; return jsonb_build_object('photo',i); end $$;
+create or replace function public.ay_driver_money(tok text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare d uuid := ay.who(tok,'driver'); begin return jsonb_build_object(
+ 'days',(select jsonb_agg(jsonb_build_object('d',g::date,'n',coalesce(x.n,0),'c',coalesce(x.c,0)) order by g) from generate_series((now() at time zone 'Asia/Beirut')::date-6,(now() at time zone 'Asia/Beirut')::date,interval '1 day') g left join (select (done_at at time zone 'Asia/Beirut')::date dd,count(*) n,trim_scale(sum(ay.pay(o))) c from ay.orders o where driver_id=d and status='done' and done_at>now()-interval '9 days' group by 1) x on x.dd=g::date),
+ 'month',(select jsonb_build_object('n',count(*),'c',trim_scale(coalesce(sum(ay.pay(o)),0))) from ay.orders o where driver_id=d and status='done' and done_at>=date_trunc('month',now() at time zone 'Asia/Beirut') at time zone 'Asia/Beirut'),
+ 'list',coalesce((select jsonb_agg(x.j) from (select ay.card(o,false)-'rate' j from ay.orders o where driver_id=d and status='done' order by done_at desc limit 40) x),'[]'),
+ 'split',(select jsonb_object_agg(rate,n) from (select rate,count(*) n from ay.orders where driver_id=d and rate is not null group by rate) y),
+ 'words',coalesce((select jsonb_agg(z.j) from (select jsonb_build_object('n',rate,'tags',rate_tags,'txt',rate_text,'at',rated_at::date) j from ay.orders where driver_id=d and rate is not null and (rate_text is not null or rate_tags is not null) order by rated_at desc limit 15) z),'[]')); end $$;
+
+/* ---------- admin ---------- */
+create or replace function public.ay_admin_state(tok text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+begin perform ay.who(tok,'admin'); perform ay.tick();
+ return jsonb_build_object('settings',(select v from ay.settings),'help',(select count(*) from ay.reports where open),
+  'orders',coalesce((select jsonb_agg(ay.card(o,true)||jsonb_build_object('token',o.token,'lang',o.lang,'driver_id',o.driver_id,'offer_to',o.offer_to,'source',o.source,'cancel_by',o.cancel_by,'accepted',o.accepted_at,
+     'tried',(select count(*) from ay.offers f where f.order_id=o.id and f.result in('declined','expired'))) order by o.created_at desc) from ay.orders o where o.status not in('done','cancelled') or o.created_at>=ay.today()),'[]'),
+  'drivers',coalesce((select jsonb_agg(jsonb_build_object('id',d.id,'name',d.name,'phone',d.phone,'photo',d.photo,'moto',d.moto,'plate',d.plate,'stars',ay.stars_d(d.id),'active',d.active,'online',d.online,'seen',d.last_seen,'lat',case when d.loc_at>now()-interval '15 minutes' then d.lat end,'lng',case when d.loc_at>now()-interval '15 minutes' then d.lng end,
+     'push',exists(select 1 from ay.subs s where s.driver_id=d.id),'busy',exists(select 1 from ay.orders b where b.driver_id=d.id and b.status in('accepted','arrived','picked')),
+     'jobs',(select count(*) from ay.orders b where b.driver_id=d.id and b.status='done' and b.done_at>=ay.today()),'cash',(select trim_scale(coalesce(sum(ay.pay(b)),0)) from ay.orders b where b.driver_id=d.id and b.status='done' and b.done_at>=ay.today())) order by d.active desc,d.online desc,d.name) from ay.drivers d),'[]')); end $$;
+
+create or replace function public.ay_admin_care(tok text) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+begin perform ay.who(tok,'admin'); return jsonb_build_object(
+ 'reports',coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('id',r.id,'topic',r.topic,'txt',r.txt,'open',r.open,'at',r.at,'name',u.name,'phone',u.phone,'no',o.no,'driver',d.name) j from ay.reports r left join ay.customers u on u.id=r.customer_id left join ay.orders o on o.id=r.order_id left join ay.drivers d on d.id=o.driver_id order by r.open desc,r.id desc limit 80) x),'[]'),
+ 'reviews',coalesce((select jsonb_agg(x.j) from (select jsonb_build_object('no',o.no,'n',o.rate,'tags',o.rate_tags,'txt',o.rate_text,'at',o.rated_at,'name',o.name,'phone',o.phone,'driver',d.name) j from ay.orders o join ay.drivers d on d.id=o.driver_id where o.rate is not null order by o.rated_at desc limit 100) x),'[]'),
+ 'avg',(select round(avg(rate),1) from ay.orders where rate is not null),
+ 'promos',coalesce((select jsonb_agg(jsonb_build_object('code',p.code,'usd',trim_scale(p.usd),'max',p.max_uses,'per',p.per_user,'first',p.first_only,'until',p.until,'active',p.active,'used',(select count(*) from ay.orders where promo=p.code and status<>'cancelled')) order by p.active desc,p.created_at desc) from ay.promos p),'[]')); end $$;
+create or replace function public.ay_admin_report(tok text, i bigint, op boolean) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+begin perform ay.who(tok,'admin'); update ay.reports set open=op,closed_at=case when op then null else now() end where id=i; return '{"ok":true}'; end $$;
+create or replace function public.ay_admin_promo(tok text, p jsonb) returns jsonb language plpgsql security definer set search_path = ay, pg_catalog as $$
+declare k text := upper(regexp_replace(coalesce(p->>'code',''),'\s','','g')); u numeric := (p->>'usd')::numeric; m int := nullif(p->>'max','')::int; r int := coalesce(nullif(p->>'per','')::int,1); begin perform ay.who(tok,'admin');
+ if p ? 'active' and not p ? 'usd' then update ay.promos set active=(p->>'active')::boolean where code=k; return '{"ok":true}'; end if;
+ if k !~ '^[A-Z0-9]{3,16}$' then raise exception 'code'; end if; if u is null or u<=0 or u>50 then raise exception 'usd'; end if; if m<1 or r<1 then raise exception 'uses'; end if;
+ insert into ay.promos(code,usd,max_uses,per_user,first_only,until) values(k,u,m,r,coalesce((p->>'first')::boolean,false),nullif(p->>'until','')::date) on conflict(code) do nothing; if not found then raise exception 'code_taken'; end if; return '{"ok":true}'; end $$;
+
+do $m$ declare d text; a text; begin
+ d := pg_get_functiondef('public.ay_admin_driver'::regproc); a := ' delete from ay.fails where who=''d:''||ph;'; if position(a in d)=0 then raise 'x1'; end if;
+ d := replace(d,a,' if p ? ''moto'' then update ay.drivers set moto=nullif(left(trim(p->>''moto''),40),''''),plate=nullif(left(trim(p->>''plate''),20),'''') where id=i; end if;'||a); execute d;
+ d := pg_get_functiondef('public.ay_admin_watch'::regproc); a := ' limit 15) x),''[]'');'; if position(a in d)=0 then raise 'x2'; end if;
+ d := replace(d,a,' limit 15) x),''[]'') || coalesce((select jsonb_agg(jsonb_build_object(''no'',1000000+r.id,''s'',''report'',''src'',''report'',''name'',coalesce(u.name,''''),''from'',left(r.txt,120),''to'','''',''need'',false)) from ay.reports r left join ay.customers u on u.id=r.customer_id where r.open and r.at>now()-interval ''3 hours''),''[]'');'); execute d;
+end $m$;
+revoke all on all functions in schema ay from public, anon, authenticated;
+CREATE OR REPLACE FUNCTION public.ay_admin_watch(tok text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'ay', 'pg_catalog'
+AS $function$
+begin perform ay.who(tok,'admin'); perform ay.tick();
+ return coalesce((select jsonb_agg(jsonb_build_object('no',x.no,'type',x.type,'s',x.status,'from',x.from_text,'to',x.to_text,'name',x.name,'src',x.source,'need',x.alerted and x.status='new','by',x.cancel_by)) from (select * from ay.orders where created_at>now()-interval '3 hours' or (status='new' and alerted) order by no desc limit 15) x),'[]') || coalesce((select jsonb_agg(jsonb_build_object('no',1000000+r.id,'s','report','src','report','name',coalesce(u.name,''),'from',left(r.txt,120),'to','','need',false)) from ay.reports r left join ay.customers u on u.id=r.customer_id where r.open and r.at>now()-interval '3 hours'),'[]') || coalesce((select jsonb_agg(jsonb_build_object('no',2000000+o.no,'s','stars','src','stars','name',o.name,'from',o.rate||'/5, '||coalesce(d.name,'')||coalesce(': '||left(o.rate_text,120),''),'to','','need',false)) from ay.orders o left join ay.drivers d on d.id=o.driver_id where o.rate<=2 and o.rated_at>now()-interval '3 hours'),'[]'); end $function$;

@@ -247,6 +247,8 @@ public class Watch extends Service implements LocationListener {
             String s = o.getString("s"), k = s + (o.optBoolean("need") ? "!" : ""), was = seen == null ? null : seen.get(no);
             now.put(no, k);
             if ("new".equals(s) || "offered".equals(s)) open++;
+            if ("report".equals(s)) { if (seen != null && was == null) news(3000 + no % 100000, App.t(this, o.optString("name") + " needs help", o.optString("name") + " بدو مساعدة"), o.optString("from")); continue; }
+            if ("stars".equals(s)) { if (seen != null && was == null) news(200000 + no % 100000, App.t(this, "Low rating from " + o.optString("name"), "تقييم واطي من " + o.optString("name")), o.optString("from")); continue; }
             if (seen == null) { if (k.endsWith("!")) need(no, o); continue; }
             if (was == null && "web".equals(o.optString("src"))) news(1000 + no, ("ride".equals(o.optString("type")) ? App.t(this, "New ride #", "توصيلة جديدة #") : App.t(this, "New delivery #", "ديليفري جديد #")) + no, o.optString("name") + ": " + trip(o));
             else if (k.endsWith("!") && (was == null || !was.endsWith("!"))) need(no, o);

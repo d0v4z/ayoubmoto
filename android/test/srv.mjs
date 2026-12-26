@@ -11,7 +11,7 @@ http.createServer((q,s)=>{const cors={'access-control-allow-origin':'*','access-
  if(q.method==='POST'){let b='';q.on('data',d=>b+=d);q.on('end',()=>{chain=chain.then(async()=>{try{
    if(q.url==='/sql'){const r=await db.query(b);s.writeHead(200,cors);return s.end(JSON.stringify(r.rows));}
    const fn=q.url.split('/').pop(),a=JSON.parse(b||'{}'),k=Object.keys(a);if(!/^ay_\w+$/.test(fn))throw 1;
-   const r=await db.query(`select public.${fn}(${k.map((x,i)=>`"${x}" := $${i+1}`).join(',')}) as r`,k.map(x=>a[x]!==null&&typeof a[x]==='object'?JSON.stringify(a[x]):a[x]));
+   const r=await db.query(`select public.${fn}(${k.map((x,i)=>`"${x}" := $${i+1}`).join(',')}) as r`,k.map(x=>a[x]!==null&&typeof a[x]==='object'&&!Array.isArray(a[x])?JSON.stringify(a[x]):a[x]));
    s.writeHead(200,{...cors,'content-type':'application/json'});s.end(JSON.stringify(r.rows[0].r));
   }catch(e){s.writeHead(400,{...cors,'content-type':'application/json'});s.end(JSON.stringify({code:e.code,message:e.message}));if(e.code!=='P0001')console.log(q.url,e.code,e.message);}});});return;}
  let p=decodeURIComponent(q.url.split('?')[0]);let f=path.join(R,p);if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');

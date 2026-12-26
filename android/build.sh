@@ -2,7 +2,7 @@
 # Builds the three apps (customer, driver, admin) with only the Android SDK tools. Usage: build.sh OUT [test]
 set -euo pipefail
 OUT=$(realpath -m "$1"); cd "$(dirname "$0")"; TEST=${2:-}; mkdir -p "$OUT"
-CODE=1; NAME=1.0
+CODE=2; NAME=1.1
 SDK=${ANDROID_HOME:?}; BT=$(ls -d "$SDK"/build-tools/3[4-6].* | grep -v rc | sort -V | tail -1); PF=$(ls -d "$SDK"/platforms/android-3[5-6] | sort -V | tail -1); JAR=$PF/android.jar
 echo "tools $BT, platform $PF"
 for F in customer driver admin; do
