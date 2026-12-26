@@ -1,4 +1,5 @@
 import {_android} from 'playwright'; import {execSync} from 'child_process'; import fs from 'fs';
+process.on('uncaughtException',e=>{console.log('STOPPED '+String(e.message).slice(0,500)+(e.stack||'').split('\n').filter(l=>/test\.mjs/.test(l)).join(' '));process.exit(1);});process.on('unhandledRejection',e=>{throw e;});
 const B='http://localhost:8799', out=process.env.OUT; const sh=c=>execSync(c,{encoding:'utf8',maxBuffer:5e7}); const adb=c=>sh('adb shell '+JSON.stringify(c)); const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rpc=async(f,a)=>{const r=await fetch(B+'/rest/v1/rpc/'+f,{method:'POST',body:JSON.stringify(a)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error(f+' '+JSON.stringify(j));return j;}; const sql=async q=>(await fetch(B+'/sql',{method:'POST',body:q})).json();
 let bad=0; const ck=(n,v)=>{console.log((v?'ok   ':'FAIL ')+n);if(!v)bad++;}; let k=0; const shot=n=>{try{sh(`adb exec-out screencap -p > ${out}/${String(++k).padStart(2,'0')}-${n}.png`);}catch(e){}};
@@ -28,3 +29,4 @@ go('com.ayoubmoto.admin'); let a=await page('com.ayoubmoto.admin'); await a.wait
 await rpc('ay_order_create',{tok:cu,p:{type:'delivery',from:'Mar Elias',to:'Dora',item:'Keys'}}); await wait(12000); ck('admin told',/New delivery #102/.test(notes())); await wait(3000); shot('driver-heads-up');
 const log=sh('adb logcat -d'); fs.writeFileSync(out+'/logcat.txt',log.split('\n').filter(l=>/Ayoub|AndroidRuntime|chromium/.test(l)).slice(-200).join('\n')); ck('no crashes',!/FATAL EXCEPTION/.test(log)||!/com\.ayoubmoto/.test(log.slice(log.indexOf('FATAL EXCEPTION'),log.indexOf('FATAL EXCEPTION')+600)));
 console.log(bad?bad+' FAILED':'ALL OK'); process.exit(0);
+

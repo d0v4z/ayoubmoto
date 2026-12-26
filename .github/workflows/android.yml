@@ -37,7 +37,7 @@ jobs:
           PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
           disable-animations: false
