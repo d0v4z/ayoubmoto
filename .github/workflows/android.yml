@@ -5,6 +5,9 @@ on:
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,7 +30,11 @@ jobs:
       - name: Fast virtual phone
         run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: mkdir -p out && bash android/build.sh apk test > out/build.log 2>&1 && cd android/test && npm init -y >/dev/null && npm i playwright @electric-sql/pglite >/dev/null
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 16
+        env:
+          PUSH: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         with:
           api-level: 34
           target: google_apis
@@ -35,8 +42,3 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: bash android/test/run.sh
-      - name: Hand over
-        if: always()
-        run: |
-          cd out && git init -q && git checkout -q -b phone-test && git add -A && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Phone test of ${GITHUB_SHA}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}" phone-test
