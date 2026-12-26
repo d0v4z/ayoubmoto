@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the four pages. Run: python3 tools/build.py  (bump V after changing css or js)"""
 import json,os
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=1
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=2
 SITE='https://ayoubmoto.vercel.app'
 w=json.load(open(R+'/tools/word.json'))
 def logo(b='#fff',m='#0d0c0d',s=None): return f'<svg viewBox="10 20 1100 278" role="img" aria-label="Ayoub Moto"><path fill="{b}" d="{"".join(w["w"])}"/><path fill="{m}" d="{"".join(w["r"])}"/><path fill="{s or m}" d="{"".join(w["s"])}"/></svg>'
@@ -32,24 +32,20 @@ import re
 src=open(R+'/js/words.js').read(); EN={}
 for m in re.finditer(r"(\w+):\['((?:[^'\\]|\\.)*)'",src): EN[m[1]]=m[2].replace("\\'","'")
 def top(cls='',home='/'): return f'<header class="top dark {cls}"><a class="logo" href="{home}">{logo(m="#dc1a1f" if "k" in cls.split() else "#0d0c0d")}</a><button class="lang" lang="ar">عربي</button>'
+def dock(on): return '<nav class="dock dark">'+''.join(f'<a href="{h}"{" aria-current=page" if k==on else ""}>{T(k)}</a>' for k,h in (('nav_order','/order'),('nav_points','/account'),('nav_home','/')))+'</nav>'
 def btn(k,href=None,c='',i='',at=''):
     ic=f'<span data-i="{i}"></span>' if i else ''
     return (f'<a class="btn {c}" href="{href}" {at}>' if href else f'<button class="btn {c}" {at}>')+ic+T(k)+('</a>' if href else '</button>')
 
-home=top()+f'''<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>
+home=top()+f'''<a class="ib" href="/account" data-al="nav_points" data-i="user" aria-label="My points"></a><a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>
 <main id="main">
 <section class="hero dark">
  <div class="streaks" aria-hidden="true"><i></i><i></i><i></i></div>
  <h1>{T('h1a')}{T('h1b','span','b')}</h1>
  {T('sub','p','sub')}
+ <div class="go">{btn('cta','/order','white shine')}<a class="txt callbtn" href="tel:+96176915789"><span data-i="phone"></span><bdi class="tel0">76 915 789</bdi></a></div>
+ <p class="live" id="live" hidden></p>
  <img class="man" src="/img/ayoub.webp" srcset="/img/ayoub-900.webp 900w,/img/ayoub.webp 1440w" sizes="(min-width:960px) 820px, 116vw" width="1440" height="951" alt="Ayoub, from the Ayoub Moto logo" fetchpriority="high">
- <form class="book" id="book" autocomplete="off">
-  <div class="seg" id="kind"><button type="button" aria-pressed="true" data-k="ride" data-t="ride">Moto taxi</button><button type="button" aria-pressed="false" data-k="delivery" data-t="delivery">Delivery</button></div>
-  <div class="ab"><label class="fld"><span id="lf" data-t="q_from">Where are you?</span><input class="inp" id="bf" maxlength="200" enterkeyhint="next"></label><label class="fld b"><span id="lt" data-t="q_to">Where are you going?</span><input class="inp" id="bt" maxlength="200" enterkeyhint="go"></label></div>
-  <button class="btn full shine">{T('cta')}</button>
-  <p class="live" id="live" hidden></p>
-  <p class="alt">{T('or_call')} <a class="callbtn" href="tel:+96176915789"><bdi class="tel0">76 915 789</bdi></a></p>
- </form>
 </section>
 <div class="road" aria-hidden="true"><i></i></div>
 <section class="sec"><h2 class="rv" data-t="two_h">{EN['two_h']}</h2>
@@ -60,17 +56,19 @@ home=top()+f'''<a class="ib callbtn" href="tel:+96176915789" data-al="call" data
 <section class="story" id="story"><div class="stick"><div>{T('story_h','h2')}{T('story_p','p','l')}</div>
  <div class="trip"><svg aria-hidden="true"><path id="rb" fill="none" stroke="#2c292c" stroke-width="26" stroke-linecap="round"/><path id="rd" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 14" opacity=".5"/><path id="rp" fill="none" stroke="#dc1a1f" stroke-width="26" stroke-linecap="round"/></svg><div class="bk" id="bk" aria-hidden="true"></div>
  {''.join(f'<div class="ntf n{i}"><img src="/img/icon-192.png" alt="" width="42" height="42" loading="lazy"><b data-t="n{i}t">{EN[f"n{i}t"]}</b><span data-t="n{i}b">{EN[f"n{i}b"]}</span></div>' for i in (1,2,3))}</div></div></section>
+<section class="sec ptsec" id="pts" hidden><div><h2 id="ph"></h2><p id="pp"></p></div><div id="pl"></div><p>{btn('h_pts_b','/account')}</p></section>
 <section class="sec cost"><h2 class="rv" data-t="price_h">{EN['price_h']}</h2><p class="rv" id="fare">{EN['price_p']}</p>{T('price_c','p','c rv')}</section>
 <section class="ring dark">{T('call_h','h2','rv')}{T('call_p','p','rv')}<div class="nums" id="nums"><a class="num rv" href="tel:+96176915789">76 915 789</a><a class="num rv" style="--n:1" href="tel:+96176190906">76 190 906</a></div>{btn('whatsapp','https://wa.me/96176915789','ink rv','wa','id="wa1" target="_blank" rel="noopener"')}</section>
 <div class="road" aria-hidden="true"><i></i></div>
 <section class="sec faq">{T('faq_h','h2','rv')}<div class="q rv">{''.join(f'<details><summary>{T(f"f{i}q")}<span data-i="plus"></span></summary>{T(f"f{i}a","p")}</details>' for i in range(1,6))}<p style="margin-top:28px">{btn('cta','/order')}</p></div></section>
 </main>
-<footer class="foot dark"><div class="logo">{logo(m="#dc1a1f")}</div><nav><a class="txt" href="/order" data-t="cta">Order a moto</a><a class="txt" href="/driver" data-t="foot_d">Drivers sign in here</a></nav><small><a href="https://yalawebsite.com" target="_blank" rel="noopener" data-t="foot_by">Website by Yalla Website</a></small></footer>
+<footer class="foot dark"><div class="logo">{logo(m="#dc1a1f")}</div><nav><a class="txt" href="/order" data-t="cta">Order a moto</a><a class="txt" href="/account" data-t="nav_points">My points</a><a class="txt" href="/driver" data-t="foot_d">Drivers sign in here</a></nav><small><a href="https://yalawebsite.com" target="_blank" rel="noopener" data-t="foot_by">Website by Yalla Website</a></small></footer>
 <div class="bar dark" id="bar">{btn('cta','/order')}<a class="ib" id="wa2" href="https://wa.me/96176915789" target="_blank" rel="noopener" aria-label="WhatsApp" data-i="wa"></a></div>'''
 ld=json.dumps({"@context":"https://schema.org","@type":"TaxiService","name":"Ayoub Moto","description":"Moto taxi and delivery in Lebanon","telephone":["+96176915789","+96176190906"],"url":SITE,"image":SITE+"/img/og.jpg","areaServed":"Lebanon"})
-page('','home','Ayoub Moto | Moto taxi and delivery','Order a moto taxi or send a delivery in Lebanon, then follow the driver on the map. Call 76 915 789.',home,['home'],extra=f'<script type="application/ld+json">{ld}</script>')
+page('','home','Ayoub Moto | Moto taxi and delivery','Order a moto taxi or send a delivery in Lebanon, then follow the driver on the map. Call 76 915 789.',home,['me','home'],extra=f'<script type="application/ld+json">{ld}</script>')
 
-page('order','order','Order a moto | Ayoub Moto','Tell us where you are and where you are going. Follow the driver on the map until he reaches you.',top()+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header><main id="main"></main>',['pick','order'])
+page('order','order','Order a moto | Ayoub Moto','Tell us where you are and where you are going. Follow the driver on the map until he reaches you.',top('k')+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>'+dock('nav_order')+'<main id="main"></main>',['me','pick','order'])
+page('account','account','My points | Ayoub Moto','Your Ayoub Moto points and orders.',top('k')+'<a class="ib callbtn" href="tel:+96176915789" data-al="call" data-i="phone" aria-label="Call"></a></header>'+dock('nav_points')+'<main id="main"></main>',['me','account'],index=False)
 page('driver','driver','Driver | Ayoub Moto','Ayoub Moto drivers',top('k','/driver')+f'<button class="ib" id="out" data-al="signout" aria-label="Sign out" data-i="out" hidden></button></header><main id="main"></main>',['driver'],'driver','app',False)
 page('admin','admin','Admin | Ayoub Moto','Ayoub Moto admin',top('k','/admin')+f'<button class="ib" id="out" data-al="signout" aria-label="Sign out" data-i="out" hidden></button></header><main id="main"></main>',['admin'],'admin','app',False)
 

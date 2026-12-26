@@ -32,13 +32,25 @@ price_r:['{base} to start, then {km} per km. The lowest fare is {min}. Put both 
 price_c:['Pay the driver in cash.','الدفع كاش للسائق.'],
 call_h:['Rather talk to someone?','بتفضّل تحكي مع حدا؟'],call_p:['Call or send a WhatsApp and we put the order in for you.','اتصل أو ابعت واتساب ومنسجّل الطلب عنك.'],
 faq_h:['Before you order','قبل ما تطلب'],
-f1q:['Do I need an account?','بدي أعمل حساب؟'],f1a:['No. Your name, your number and where you\'re going are enough.','لأ. اسمك ورقمك ولوين رايح بيكفّو.'],
+f1q:['Do I need an account?','بدي أعمل حساب؟'],f1a:['Yes, to order from the website. It takes your name, your number and a password, and your points are saved on it. You can also call us without one.','إي، لتطلب من الموقع. بدو بس اسمك ورقمك وكلمة سر، ونقاطك بتنحفظ عليه. وفيك تتصل فينا بلا حساب.'],
 f2q:['Can I book for later?','فيني أحجز لبعدين؟'],f2a:['Yes, up to two weeks ahead. Choose "Later" on the order page. We start looking for a driver shortly before your time.','إي، لحد أسبوعين لقدّام. اختار "بعدين" بصفحة الطلب. ومنبلّش ندوّر على سائق قبل وقتك بشوي.'],
 f3q:['Can I cancel?','فيني ألغي؟'],f3a:['Yes, from your order page, any time before the driver arrives. After that, call him.','إي، من صفحة طلبك، بأي وقت قبل ما يوصل السائق. وبعدها اتصل فيه.'],
 f4q:['What if every driver is busy?','وإذا كل السائقين مشغولين؟'],f4a:['Your order stays open and goes to the next driver who is free. You can also call us.','طلبك بيضل مفتوح وبيروح لأول سائق بيفضى. وفيك كمان تتصل فينا.'],
 f5q:['How do I get notifications on an iPhone?','كيف بيوصلني إشعارات عالآيفون؟'],f5a:['Open this site in Safari, tap Share, then Add to Home Screen. Open it from the new icon and turn on notifications when you order.','افتح الموقع بسفاري، كبوس Share وبعدين Add to Home Screen. افتحو من الأيقونة الجديدة وشغّل الإشعارات لما تطلب.'],
 foot_d:['Drivers sign in here','دخول السائقين'],foot_by:['Website by Yalla Website','الموقع من يلا ويبسايت'],home:['Home','الرئيسية'],
 
+/* account and points */
+title_account:['My points | Ayoub Moto','نقاطي | أيوب موتو'],
+nav_order:['Order','اطلب'],nav_points:['My points','نقاطي'],nav_home:['Main page','الرئيسية'],points:['points','نقاط'],
+g_h:['Make your account','اعمل حسابك'],g_h2:['Welcome back','أهلا فيك'],g_new:['I\'m new','أنا جديد'],g_have:['I have an account','عندي حساب'],
+g_p:['One time only. After this you just say where you\'re going, and every order earns you points.','مرة وحدة بس. بعدها بتقول لوين رايح، وكل طلب بيربّحك نقاط.'],g_p2:['Sign in with your number.','فوت برقمك.'],
+g_six:['6 characters or more','6 أحرف أو أكتر'],g_make:['Make my account','اعمل حسابي'],g_forgot:['Forgot your password? WhatsApp us','نسيت كلمة السر؟ ابعتلنا واتساب'],g_forgot_m:['Hi, I forgot my Ayoub Moto password. My number is ','مرحبا، نسيت كلمة السر تبع أيوب موتو. رقمي '],show:['Show','بيّن'],hide:['Hide','خبّي'],g_ok:['Account ready. Where are you going?','الحساب جاهز. لوين رايح؟'],
+p_left:['{n} more orders until {usd} off.','باقي {n} طلبات لتاخد حسم {usd}.'],p_left1:['1 more order until {usd} off.','باقي طلب واحد لتاخد حسم {usd}.'],p_ready:['You have {usd} off waiting. Use it on your next order.','عندك حسم {usd} ناطرك. استعملو بطلبك الجاي.'],p_use:['Order and use it','اطلب واستعملو'],
+p_rule:['You get {n} points when an order is finished. {r} points take {usd} off an order.','بتربح {n} نقاط لما يخلص الطلب. كل {r} نقطة بتنزّلك {usd} من طلب.'],
+my_orders:['My orders','طلباتي'],my_none:['Your orders will show here.','طلباتك رح تبيّن هون.'],follow:['Follow it','تابعو'],p_log:['Points history','سجل النقاط'],my_acc:['My details','معلوماتي'],newp6:['New password (6 or more)','كلمة سر جديدة (6 أو أكتر)'],
+l_order:['Order #{n}','الطلب #{n}'],l_reward:['Used on order #{n}','استعملتهن بالطلب #{n}'],l_refund:['Given back, order #{n}','رجعو، الطلب #{n}'],l_admin:['From Ayoub Moto','من أيوب موتو'],
+use_pts:['Use {r} points for {usd} off','استعمل {r} نقطة لحسم {usd}'],you_have:['You have {n} points','معك {n} نقطة'],as_who:['Ordering as {d}','الطلب باسم {d}'],off_l:['Points discount','حسم النقاط'],earned:['You earned {n} points','ربحت {n} نقاط'],
+h_pts:['{k} orders, then {usd} off','{k} طلبات، وبعدها حسم {usd}'],h_pts_p:['Every finished order gives you {n} points. At {r} points, take {usd} off.','كل طلب بيخلص بيعطيك {n} نقاط. ولما يصيرو {r}، بتنزّل {usd}.'],h_pts_b:['Make an account','اعمل حساب'],
 /* order */
 o_h:['Where to?','لوين؟'],o_h2:['What are we picking up?','شو بدنا نستلم؟'],
 map_pick:['Choose on map','اختار عالخريطة'],pinned:['On the map','عالخريطة'],unpin:['Remove pin','شيل الدبوس'],
@@ -86,7 +98,7 @@ d_geo:['Location is off. Allow it so you get the closest orders and the customer
 
 /* admin */
 a_h:['Admin','الإدارة'],pass:['Password','كلمة السر'],
-tab_orders:['Orders','الطلبات'],tab_drivers:['Drivers','السائقين'],tab_history:['History','السجل'],tab_settings:['Settings','الإعدادات'],
+tab_orders:['Orders','الطلبات'],tab_drivers:['Drivers','السائقين'],tab_customers:['Customers','الزباين'],tab_history:['History','السجل'],tab_settings:['Settings','الإعدادات'],
 mode_h:['Who assigns the driver?','مين بيختار السائق؟'],auto:['Automatic','أوتوماتيك'],manual:['Manual','يدوي'],
 auto_p:['Each order goes to the closest free driver. He has {n} seconds to accept, then it goes to the next one.','كل طلب بيروح لأقرب سائق فاضي. معو {n} ثانية ليقبل، وبعدين بيروح للّي بعدو.'],
 manual_p:['Orders wait here until you choose a driver.','الطلبات بتنطر هون لحد ما تختار سائق.'],
@@ -105,7 +117,11 @@ set_num_h:['Numbers on the website','الأرقام عالموقع'],num1:['Phon
 set_pass_h:['Admin password','كلمة سر الإدارة'],oldp:['Current password','كلمة السر الحالية'],newp:['New password (8 or more)','كلمة سر جديدة (8 أو أكتر)'],change:['Change password','غيّر كلمة السر'],
 a_bell:['Get a notification on this phone for every new order.','بيوصلك إشعار على هالموبايل مع كل طلب جديد.'],a_bell_on:['Notifications are on for this phone.','الإشعارات شغّالة على هالموبايل.'],test:['Send a test','جرّب إشعار'],test_ok:['Sent. It should arrive in a few seconds.','انبعت. لازم يوصل بعد كم ثانية.'],map_l:['Drivers map','خريطة السائقين'],
 
+cu_n:['Accounts: {n}','الحسابات: {n}'],cu_find:['Search by name or number','فتّش بالاسم أو الرقم'],cu_none:['No customers found.','ما في زباين.'],cu_done:['{n} finished orders','{n} طلبات خلصت'],cu_pts:['Add or take points','زيد أو نقّص نقاط'],cu_pts_p:['Write 20 to add, or -20 to take away.','اكتب 20 لتزيد، أو -20 لتنقّص.'],cu_pass:['New password','كلمة سر جديدة'],cu_pass_p:['Send him this now. It isn\'t shown again.','ابعتلو ياها هلق. ما بترجع تبيّن.'],cu_msg:['Your new Ayoub Moto password is {p}\nSign in: {u}','كلمة السر الجديدة لأيوب موتو: {p}\nفوت من هون: {u}'],cu_send:['Send it on WhatsApp','ابعتها واتساب'],cu_block:['Block','حظر'],cu_unblock:['Unblock','فك الحظر'],cu_blocked:['Blocked','محظور'],cu_sure:['Give {d} a new password? The old one stops working.','بدك تعطي {d} كلمة سر جديدة؟ القديمة بتوقف.'],
+set_pts_h:['Points','النقاط'],set_pts_p:['Customers get points when an order is finished. Put 0 to turn points off.','الزبون بيربح نقاط لما يخلص الطلب. حط 0 لتوقّف النقاط.'],pts_order:['Points per order','نقاط لكل طلب'],reward_pts:['Points for a discount','نقاط الحسم'],reward_usd:['Discount ($)','الحسم ($)'],
+with_pts:['{off} paid with points. Collect {pay}.','{off} مدفوعين بالنقاط. خود {pay}.'],with_pts0:['He uses points: take {off} less in cash.','عم يستعمل نقاط: خود {off} أقل كاش.'],
 /* errors */
+e_exists:['This number already has an account. Choose "I have an account".','هالرقم عندو حساب. اختار "عندي حساب".'],e_pass:['Use 6 characters or more.','استعمل 6 أحرف أو أكتر.'],e_points:['Not enough points for that.','النقاط ما بتكفّي.'],
 e_net:['No connection. Check your internet and try again.','ما في اتصال. شوف الإنترنت وجرّب مرة تانية.'],
 e_name:['Write the name first.','اكتب الاسم أول شي.'],e_phone:['That number doesn\'t look right. Example: 70 123 456.','الرقم مش مظبوط. مثلاً: 70 123 456.'],e_to_phone:['The receiver\'s number doesn\'t look right.','رقم المستلم مش مظبوط.'],e_from:['Write where the driver should come.','اكتب لوين يجي السائق.'],e_to:['Write where it\'s going.','اكتب لوين رايح.'],e_at:['Choose a time from now up to two weeks ahead.','اختار وقت من هلق لحد أسبوعين.'],
 e_closed:['Online orders are off right now. Call us.','الطلب أونلاين مسكّر هلق. اتصل فينا.'],e_busy:['Too many orders in a short time. Call us instead.','كتير طلبات بوقت قصير. اتصل فينا.'],e_active:['You already have two open orders on this number.','عندك طلبين مفتوحين على هالرقم.'],e_missing:['We can\'t find this order.','ما لقينا هالطلب.'],e_late:['The driver is already there. Call him instead.','السائق صار هونيك. اتصل فيه.'],
