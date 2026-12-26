@@ -1,0 +1,40 @@
+12-26 21:09:25.102   346   346 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-26 21:09:25.114   346   346 I AndroidRuntime: Using default boot image
+12-26 21:09:25.116   346   346 I AndroidRuntime: Leaving lock profiling enabled
+12-26 21:09:25.474   346   346 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:26.419   346   346 D nativeloader: InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-26 21:09:30.106   526   666 I ArtService: Dexopt result: [packageName = org.chromium.webview_shell] DexContainerFileDexoptResult{dexContainerFile=/product/app/Browser2/Browser2.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=SKIPPED, dex2oatWallTimeMillis=0, dex2oatCpuTimeMillis=0, sizeBytes=0, sizeBeforeBytes=0}
+12-26 21:09:34.352   526   574 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package org.chromium.webview_shell changed
+12-26 21:09:34.352   526   574 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package org.chromium.webview_shell changed
+12-26 21:09:34.352   526   574 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package org.chromium.webview_shell changed
+12-26 21:09:34.352   526   574 V SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package org.chromium.webview_shell changed took to complete: 0ms
+12-26 21:09:34.822  1015  1015 V WebViewLibraryLoader: RelroFileCreator (64bit = true), package: com.android.webview library: libwebviewchromium.so
+12-26 21:09:34.837  1015  1015 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 21:09:34.973   891  1065 I RoleControllerServiceImpl: Adding package as default/fallback role holder, package: org.chromium.webview_shell, role: android.app.role.BROWSER
+12-26 21:09:34.980   526   526 V StorageManagerService: Package org.chromium.webview_shell does not have legacy storage
+12-26 21:09:40.249  1158  1196 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-26 21:09:42.842  1158  1196 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-26 21:10:16.976   526   579 I ActivityManager: Start proc 2580:com.android.webview:webview_service/u0a105 for service {com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-26 21:10:17.034   526   579 I ActivityManager: Start proc 2602:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.ayoubmoto.driver/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:10:17.071  2602  2602 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:10:17.118   526   579 I ActivityManager: Start proc 2637:com.android.webview:webview_apk/u0a105 for service {com.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 21:10:17.518  2552  2635 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-26 21:10:20.728  2602  2628 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:11:13.919   526  1057 I ActivityManager: Start proc 3276:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.ayoubmoto.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:11:13.951  3276  3276 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:11:14.394  3241  3303 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-26 21:11:19.444  3276  3302 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:17.342  3276  3302 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:19.541  3276  3302 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:20.727  3276  3302 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:25.674  3276  3302 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:32.826  4143  4175 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-26 21:12:32.829  4143  4176 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.ayoubmoto.admin/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-26 21:12:32.838  4143  4176 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 21:12:32.847  4143  4175 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.ayoubmoto.admin/cache/WebView/Default/HTTP Cache/Code Cache/webui_js: No such file or directory (2)
+12-26 21:12:32.847  4143  4175 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-26 21:12:32.854   526   976 I ActivityManager: Start proc 4191:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.ayoubmoto.admin/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 21:12:32.861  4191  4191 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 21:12:33.143  4143  4204 W chromium: [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-26 21:12:35.612  4191  4206 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-26 21:12:53.420   526   639 D ActivityManager: freezing 3276 com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0

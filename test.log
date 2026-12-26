@@ -1,0 +1,27 @@
++ cd android/test
++ timeout -k 5 480 node test.mjs
+state {"role":"driver","v":"1.1","notif":true,"loc":true,"battery":true,"full":true}
+ok   service running
+android.title=String (You're online, waiting for orders) | android.title=String (Serial console enabled) | android.text=String (Performance is impacted. To disable, check bootloader.) | android.title=String (AT Translated Set 2 keyboard configured) | android.text=String (Keyboard layout set to English (US). Tap to change.)
+ok   online note
+ok   location reaches the server
+ok   offer note while locked
+ok   horn is playing
+ok   screen woke up
+ok   app on lock screen
+ok   accepted
+ok   ringing stopped
+ok   no website link in the app
+ok   customer told he is here
+ok   done and points
+ok   customer service stopped
+ok   rated
+topResumedActivity=ActivityRecord{6f562f8 u0 com.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActivity t9}
+  ResumedActivity: ActivityRecord{6f562f8 u0 com.android.providers.media.module/com.android.providers.media.photopicker.PhotoPickerGetContentActiv
+ok   photo picker opens
+ok   back in the app
+ok   admin told
+ok   admin told about the problem
+ok   no crashes
+ALL OK
+exit 0
