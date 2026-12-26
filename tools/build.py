@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the four pages. Run: python3 tools/build.py  (bump V after changing css or js)"""
 import json,os
-R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=3
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V=4
 SITE='https://ayoubmoto.vercel.app'
 w=json.load(open(R+'/tools/word.json'))
 def logo(b='#fff',m='#0d0c0d',s=None): return f'<svg viewBox="10 20 1100 278" role="img" aria-label="Ayoub Moto"><path fill="{b}" d="{"".join(w["w"])}"/><path fill="{m}" d="{"".join(w["r"])}"/><path fill="{s or m}" d="{"".join(w["s"])}"/></svg>'

@@ -26,6 +26,8 @@ A.paint=function(root){
 A.setLang=function(l,quiet){A.lang=l;if(!quiet)A.store('lang',l);H.lang=l;H.dir=l==='ar'?'rtl':'ltr';A.paint();A.$$('.lang').forEach(function(b){b.textContent=l==='ar'?'English':'عربي';b.lang=l==='ar'?'en':'ar';});var ti=D.body&&D.body.dataset.title;if(ti)D.title=A.t(ti);D.dispatchEvent(new Event('lang'));};
 A.on(D,'click','.lang',function(){H.classList.add('swap');setTimeout(function(){A.setLang(A.lang==='ar'?'en':'ar');H.classList.remove('swap');},160);});
 
+A.on(D,'click','[data-eye]',function(e,b){e.preventDefault();var i=b.parentNode.querySelector('input'),s=i.type==='password';i.type=s?'text':'password';b.setAttribute('aria-pressed',s);b.textContent=A.t(s?'hide':'show');});
+
 /* database */
 A.rpc=function(fn,args){
  return fetch(URL_+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY},body:JSON.stringify(args||{})}).catch(function(){throw{code:'net'};})

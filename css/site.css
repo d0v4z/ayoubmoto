@@ -187,7 +187,7 @@ html:not(.ready) .hero h1 span{transform:translateX(60px);opacity:0}html:not(.re
 /* ---------- driver and admin ---------- */
 .app{background:var(--g);min-height:100vh;min-height:100dvh}
 .login{min-height:calc(100dvh - 66px);display:grid;align-content:center;background:var(--r);color:#fff;padding:20px}.login form{width:min(420px,100%);margin:auto;display:grid;gap:16px}.login h1{font-size:clamp(44px,12vw,64px)}.login .inp{border-color:transparent;color:var(--k)}.login .msg{background:#fff;color:var(--rd);padding:10px 14px;border-radius:9px;margin:0}
-.login .fld>span{color:#fff}
+.login .fld>span{color:#fff}.login .eye .ib{color:var(--k)}
 .duty{display:grid;gap:16px;background:var(--k);color:#fff;border-radius:16px;padding:22px 20px;transition:background .4s}.duty.on{background:var(--ok)}.duty h1{font-size:38px}.duty p{max-width:44ch}
 .dring{position:fixed;inset:0;z-index:50;background:var(--r);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;overflow:auto;animation:up .4s var(--e)}@keyframes up{from{transform:translateY(100%)}}.dring>*{width:min(560px,100%);margin-inline:auto}
 .dring h1{font-size:clamp(46px,13vw,72px)}.tbar{height:10px;background:rgba(0,0,0,.28);border-radius:5px;overflow:hidden;flex:none}.tbar i{display:block;height:100%;background:#fff;transform-origin:left;transition:transform 1s linear}[dir=rtl] .tbar i{transform-origin:right}
