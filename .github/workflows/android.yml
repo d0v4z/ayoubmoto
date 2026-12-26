@@ -1,7 +1,7 @@
 name: Android apps
 on:
   push:
-    branches: [main, android-try]
+    branches: [android-live]
     paths: ['android/**', '.github/workflows/android.yml']
 permissions:
   contents: write
