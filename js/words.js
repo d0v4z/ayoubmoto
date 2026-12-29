@@ -60,6 +60,7 @@ my_orders:['My orders','طلباتي'],my_none:['Your orders will show here.','�
 l_order:['Order #{n}','الطلب #{n}'],l_reward:['Used on order #{n}','استعملتهن بالطلب #{n}'],l_refund:['Given back, order #{n}','رجعو، الطلب #{n}'],l_admin:['From Ayoub Moto','من أيوب موتو'],
 use_pts:['Use {r} points for {usd} off','استعمل {r} نقطة لحسم {usd}'],you_have:['You have {n} points','معك {n} نقطة'],as_who:['Ordering as {d}','الطلب باسم {d}'],off_l:['Points discount','حسم النقاط'],earned:['You earned {n} points','ربحت {n} نقاط'],
 h_pts:['{k} orders, then {usd} off','{k} طلبات، وبعدها حسم {usd}'],h_pts_p:['Every finished order gives you {n} points. At {r} points, take {usd} off.','كل طلب بيخلص بيعطيك {n} نقاط. ولما يصيرو {r}، بتنزّل {usd}.'],h_pts_b:['Make an account','اعمل حساب'],
+yarab:['Oul yarab!','قول يا رب!'],
 /* profile, places, ratings, help */
 title_orders:['My orders | Ayoub Moto','طلباتي | أيوب موتو'],title_profile:['Profile | Ayoub Moto','حسابي | أيوب موتو'],
 nav_orders:['Orders','طلباتي'],nav_me:['Profile','حسابي'],hi:['Hi {d}','أهلا {d}'],

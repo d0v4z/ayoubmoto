@@ -85,6 +85,13 @@ var ac;A.unlock=function(){try{ac=ac||new(window.AudioContext||window.webkitAudi
 D.addEventListener('pointerdown',A.unlock,{passive:true});
 A.horn=function(strong){if(A.app&&A.phone().role!=='customer')return;try{if(navigator.vibrate)navigator.vibrate(strong?[250,90,250]:[120]);}catch(e){}if(!ac||ac.state!=='running')return;var t=ac.currentTime+.02;(strong?[[0,.13],[.19,.26]]:[[0,.16]]).forEach(function(n){[415,523].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain(),l=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;l.type='lowpass';l.frequency.value=1900;g.gain.setValueAtTime(0,t+n[0]);g.gain.linearRampToValueAtTime(strong?.16:.08,t+n[0]+.012);g.gain.setValueAtTime(strong?.16:.08,t+n[0]+n[1]-.03);g.gain.linearRampToValueAtTime(0,t+n[0]+n[1]);o.connect(l);l.connect(g);g.connect(ac.destination);o.start(t+n[0]);o.stop(t+n[0]+n[1]+.02);});});};
 
+/* Ayoub says "Oul yarab" when an order goes through. Loaded early, plays once over the page, a tap closes it. */
+var yv;A.yarabLoad=function(tap){if(!yv){yv=D.createElement('video');yv.setAttribute('playsinline','');yv.preload='auto';yv.src='/img/yarab.mp4';}
+ if(tap){yv.muted=false;var q=yv.play();yv.pause();if(q)q.catch(function(){});}}; /* iPhones only allow the sound later if the tap itself touched the video */
+A.yarab=function(){A.yarabLoad();if(A.$('.yarab'))return;var o=D.createElement('div'),dead=false;o.className='yarab';o.setAttribute('role','status');o.innerHTML='<div></div><b>'+A.esc(A.t('yarab'))+'</b>';A.$('div',o).appendChild(yv);D.body.appendChild(o);
+ function end(){if(dead)return;dead=true;clearTimeout(tm);yv.pause();o.classList.add('bye');setTimeout(function(){o.remove();},320);}
+ var tm=setTimeout(end,3500);yv.onended=end;o.onclick=end;yv.currentTime=0;yv.muted=false;var q=yv.play();if(q)q.catch(function(){if(dead)return;yv.muted=true;var r=yv.play();if(r)r.catch(end);});};
+
 /* phone notifications */
 A.pushState=function(){if(A.app)return A.phone().notif?'on':'ask';var ios=A.ios,app=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))return ios&&!app?'install':'none';
